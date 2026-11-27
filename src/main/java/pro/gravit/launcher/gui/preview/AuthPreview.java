@@ -189,7 +189,7 @@ public final class AuthPreview extends Application {
             }
         }
         wireWindow(root);
-        install(root, 1100, 700);
+        install(root, 930, 580);
     }
 
     private void wireWindow(Parent root) {
