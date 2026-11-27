@@ -78,43 +78,18 @@
 .settings-card #browseDownloads { -fx-graphic-text-gap: 7; }
 .settings-card #browseDownloads:hover .nav-icon { -fx-stroke: #191512; }
 
-/* Fine matte grain: shared, locally bundled transparent PNG. No texture over the artwork or text. */
-.main-root {
-    -fx-background-color: linear-gradient(to bottom, #181716, #101010);
-    -fx-background-image: url("../images/avrora/panel-grain.png");
-    -fx-background-repeat: repeat;
-    -fx-background-size: 128px 128px;
+/* Material crop from the approved AVRORA mockup. No pixel-noise tiling. */
+.main-root { -fx-background-color: #101010; }
+.title-strip { -fx-background-color: linear-gradient(to bottom, #141312, #0d0d0d); }
+.sidebar, .settings-card {
+    -fx-background-color: #171614;
+    -fx-background-image: url("../images/avrora/panel-metal.jpg");
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center center;
+    -fx-background-size: cover;
 }
-.title-strip {
-    -fx-background-color: linear-gradient(to bottom, #141312, #0d0d0d);
-    -fx-background-image: url("../images/avrora/panel-grain.png");
-    -fx-background-repeat: repeat;
-    -fx-background-size: 128px 128px;
-}
-.sidebar {
-    -fx-background-color: linear-gradient(to bottom, #181716, #101010);
-    -fx-background-image: url("../images/avrora/panel-grain.png");
-    -fx-background-repeat: repeat;
-    -fx-background-size: 128px 128px;
-}
-.brand-panel {
-    -fx-background-color: linear-gradient(to bottom, #1b1917, #131211);
-    -fx-background-image: url("../images/avrora/panel-grain.png");
-    -fx-background-repeat: repeat;
-    -fx-background-size: 128px 128px;
-}
-.settings-card {
-    -fx-background-color: linear-gradient(to bottom, #1c1a18, #131211);
-    -fx-background-image: url("../images/avrora/panel-grain.png");
-    -fx-background-repeat: repeat;
-    -fx-background-size: 128px 128px;
-}
-.hero {
-    -fx-background-color: linear-gradient(to bottom, #1b1917, #121110);
-    -fx-background-image: url("../images/avrora/panel-grain.png");
-    -fx-background-repeat: repeat;
-    -fx-background-size: 128px 128px;
-}
+.brand-panel { -fx-background-color: rgba(18,17,16,0.28); }
+.hero { -fx-background-color: #171614; }
 .topbar { -fx-background-color: linear-gradient(to bottom, #26211D, #1B1917); }
 .player-panel { -fx-background-color: linear-gradient(to bottom, #603A20, #4D301E); }
 .server { -fx-background-color: linear-gradient(to bottom, #2C2721, #221F1B); }

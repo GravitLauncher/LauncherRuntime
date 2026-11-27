@@ -1,9 +1,10 @@
 /* AVRORA — Zone palette: oxidized orange, warm metal, olive */
 .avrora-auth {
     -fx-background-color: linear-gradient(to bottom, #181716, #101010);
-    -fx-background-image: url("../../images/avrora/panel-grain.png");
-    -fx-background-repeat: repeat;
-    -fx-background-size: 128px 128px;
+    -fx-background-image: url("../../images/avrora/panel-metal.jpg");
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center center;
+    -fx-background-size: cover;
     -fx-border-color: #6B4A2A;
     -fx-border-width: 1;
     -fx-font-family: "Segoe UI";
