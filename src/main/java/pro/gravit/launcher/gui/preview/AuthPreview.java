@@ -13,7 +13,6 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.paint.Color;
 import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import java.nio.file.*;
 import java.util.*;
 import java.security.*;
@@ -172,9 +171,22 @@ public final class AuthPreview extends Application {
         ((Button) root.lookup("#settings")).setOnAction(e -> status.setText("Настройки появятся в следующей версии"));
         Path photo = runtime.resolve("images/avrora/background.jpg");
         if (Files.isRegularFile(photo)) {
-            ImageView image = (ImageView) root.lookup("#photo");
+            Region surface = (Region) root.lookup("#photo");
             Image loaded = new Image(photo.toUri().toString());
-            if (!loaded.isError()) image.setImage(loaded);
+            if (!loaded.isError()) {
+                // Cover the panel without stretching or changing the image proportions.
+                surface.setBackground(new Background(new BackgroundImage(
+                        loaded, BackgroundRepeat.NO_REPEAT, BackgroundRepeat.NO_REPEAT,
+                        BackgroundPosition.CENTER, new BackgroundSize(100, 100, true, true, false, true))));
+            }
+        }
+        MenuButton menu = (MenuButton) root.lookup(".more");
+        for (MenuItem item : menu.getItems()) {
+            if ("checkFiles".equals(item.getId())) {
+                item.setOnAction(e -> status.setText("Проверка файлов недоступна в тестовом режиме"));
+            } else if ("showSettings".equals(item.getId())) {
+                item.setOnAction(e -> ((Button) root.lookup("#settings")).fire());
+            }
         }
         wireWindow(root);
         install(root, 1100, 700);
@@ -190,7 +202,7 @@ public final class AuthPreview extends Application {
             if (e.getButton() != MouseButton.PRIMARY) return;
             if (!(e.getTarget() instanceof Node node)) return;
             for (Node n = node; n != null; n = n.getParent()) {
-                if (n instanceof ButtonBase || n instanceof TextInputControl || n instanceof ComboBoxBase
+                if (n instanceof ButtonBase || n instanceof TextInputControl || n instanceof ComboBoxBase || n instanceof MenuButton
                     || "createAccount".equals(n.getId()) || "forgotPass".equals(n.getId())) return;
             }
             offset[0] = e.getScreenX() - stage.getX();
