@@ -47,3 +47,6 @@
 #authButton.errorButton { -fx-background-color: #a94c3e; -fx-text-fill: white; }
 #createAccount, #forgotPass { -fx-fill: #aaa59d; -fx-font-size: 10px; -fx-cursor: hand; }
 #createAccount:hover, #forgotPass:hover { -fx-fill: #e9a332; }
+
+.preview-message { -fx-text-fill: #e7a46d; -fx-font-size: 12px; }
+#authButton:disabled { -fx-opacity: 0.8; }

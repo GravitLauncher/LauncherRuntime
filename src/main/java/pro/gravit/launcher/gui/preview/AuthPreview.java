@@ -2,68 +2,212 @@ package pro.gravit.launcher.gui.preview;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.TextField;
-import javafx.scene.layout.StackPane;
+import javafx.scene.*;
+import javafx.scene.control.*;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.*;
+import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
-import java.nio.file.Path;
-import java.nio.file.Files;
-import java.util.PropertyResourceBundle;
-import java.util.ResourceBundle;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.paint.Color;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import java.nio.file.*;
+import java.util.*;
+import java.security.*;
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
 
-/** Offline visual preview. Does not connect to a server or store credentials. */
+/** Local UI demonstration only. Never authenticates against the Gravit backend. */
 public final class AuthPreview extends Application {
-    public static void main(String[] args) { launch(args); }
+    private final Map<String, Account> accounts = new HashMap<>();
+    private final SecureRandom random = new SecureRandom();
+    private final Path runtime = Path.of("runtime").toAbsolutePath();
+    private ResourceBundle bundle;
+    private Stage stage;
+    private String rememberedName = "";
+    private record Account(String nickname, byte[] salt, byte[] hash) {}
 
     @Override public void start(Stage stage) throws Exception {
-        Path runtime = Path.of("runtime").toAbsolutePath();
-        ResourceBundle bundle;
+        this.stage = stage;
         try (var in = Files.newInputStream(runtime.resolve("runtime_ru.properties"))) {
             bundle = new PropertyResourceBundle(in);
         }
-        Parent root = FXMLLoader.load(runtime.resolve("scenes/login/login.fxml").toUri().toURL(), bundle);
-        Parent method = FXMLLoader.load(runtime.resolve("scenes/login/methods/loginpassword.fxml").toUri().toURL(), bundle);
-        ((StackPane) root.lookup("#content")).getChildren().setAll(method);
+        addAccount("Guts", "AvroraTest164");
+        stage.initStyle(StageStyle.UNDECORATED);
+        stage.setResizable(false);
+        stage.setTitle("AVRORA Project — тестовый режим");
+        showAuth(false);
+        stage.show();
+    }
+
+    private byte[] hash(String password, byte[] salt) {
+        PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, 120000, 256);
+        try {
+            return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
+        } catch (GeneralSecurityException ex) {
+            throw new IllegalStateException(ex);
+        } finally { spec.clearPassword(); }
+    }
+
+    private static String key(String nickname) { return nickname.toLowerCase(Locale.ROOT); }
+
+    private void addAccount(String nickname, String password) {
+        byte[] salt = new byte[16];
+        random.nextBytes(salt);
+        accounts.put(key(nickname), new Account(nickname, salt, hash(password, salt)));
+    }
+
+    private Parent load(String file) throws Exception {
+        return FXMLLoader.load(runtime.resolve(file).toUri().toURL(), bundle);
+    }
+
+    private void showAuth(boolean registration) throws Exception {
+        Parent root = load("scenes/login/login.fxml");
+        Parent method = load("scenes/login/methods/loginpassword.fxml");
+        StackPane content = (StackPane) root.lookup("#content");
+        content.getChildren().setAll(method);
         ComboBox<?> methods = (ComboBox<?>) root.lookup("#authList");
         methods.setVisible(false);
         methods.setManaged(false);
         TextField login = (TextField) root.lookup("#login");
-        TextField password = (TextField) root.lookup("#password");
+        PasswordField password = (PasswordField) root.lookup("#password");
         login.setPromptText("Никнейм");
         password.setPromptText("Пароль");
+        login.setText(rememberedName);
+        CheckBox remember = (CheckBox) root.lookup("#autoenter");
+        remember.setText("Запомнить никнейм");
+        remember.setSelected(!rememberedName.isEmpty());
+        remember.setVisible(!registration);
+        remember.setManaged(!registration);
+        Label heading = (Label) root.lookup(".auth-heading");
         Button auth = (Button) root.lookup("#authButton");
+        heading.setText(registration ? "РЕГИСТРАЦИЯ" : "АВТОРИЗАЦИЯ");
+        auth.setText(registration ? "СОЗДАТЬ АККАУНТ" : "ВОЙТИ");
+        PasswordField confirm = new PasswordField();
+        confirm.setPromptText("Повторите пароль");
+        confirm.setPrefHeight(46);
+        if (registration) ((VBox) method).getChildren().add(confirm);
+
+        Label message = new Label();
+        message.getStyleClass().add("preview-message");
+        message.setWrapText(true);
+        message.setMaxWidth(396);
+        message.setMinHeight(26);
+        ((VBox) content.getParent()).getChildren().add(message);
+        Text registerLink = (Text) root.lookup("#createAccount");
+        Text forgot = (Text) root.lookup("#forgotPass");
+        registerLink.setText(registration ? "Уже есть аккаунт? Войти" : "Регистрация");
+        forgot.setText("Тестовый режим");
+        forgot.setMouseTransparent(true);
+        registerLink.setOnMouseClicked(e -> navigateAuth(!registration));
         Runnable update = () -> {
-            boolean ready = !login.getText().isBlank() && !password.getText().isEmpty();
+            boolean ready = !login.getText().isBlank() && !password.getText().isEmpty()
+                    && (!registration || !confirm.getText().isEmpty());
             auth.getStyleClass().removeAll("activeButton", "unactiveButton");
             auth.getStyleClass().add(ready ? "activeButton" : "unactiveButton");
+            auth.setDisable(!ready);
+            message.setText("");
         };
-        login.textProperty().addListener((o, a, b) -> update.run());
-        password.textProperty().addListener((o, a, b) -> update.run());
-        auth.setOnAction(event -> {
-            if (login.getText().isBlank() || password.getText().isEmpty()) return;
-            password.clear();
-            auth.setText("ТЕСТОВЫЙ РЕЖИМ");
-            javafx.animation.PauseTransition pause = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(2));
-            pause.setOnFinished(e -> auth.setText("ВОЙТИ"));
-            pause.play();
+        login.textProperty().addListener((o,a,b) -> update.run());
+        password.textProperty().addListener((o,a,b) -> update.run());
+        confirm.textProperty().addListener((o,a,b) -> update.run());
+        auth.setOnAction(e -> {
+            String nickname = login.getText().strip();
+            String secret = password.getText();
+            if (registration) {
+                if (!nickname.matches("[A-Za-z0-9_]{3,16}")) {
+                    message.setText("Никнейм: 3–16 латинских букв, цифр или _."); return;
+                }
+                if (secret.length() < 8 || secret.length() > 128) {
+                    message.setText("Пароль должен содержать от 8 до 128 символов."); return;
+                }
+                if (!secret.equals(confirm.getText())) {
+                    message.setText("Пароли не совпадают."); return;
+                }
+                if (accounts.containsKey(key(nickname))) {
+                    message.setText("Этот никнейм уже занят."); return;
+                }
+                addAccount(nickname, secret);
+                rememberedName = nickname;
+                password.clear();
+                confirm.clear();
+                navigateAuth(false);
+            } else {
+                Account account = accounts.get(key(nickname));
+                if (account == null || !MessageDigest.isEqual(account.hash(), hash(secret, account.salt()))) {
+                    password.clear();
+                    message.setText("Неверный никнейм или пароль."); return;
+                }
+                rememberedName = remember.isSelected() ? account.nickname() : "";
+                password.clear();
+                try { showMain(account.nickname()); }
+                catch (Exception ex) { message.setText("Не удалось открыть главное окно."); ex.printStackTrace(); }
+            }
         });
+        root.lookup("#settings").setVisible(false);
+        wireWindow(root);
+        update.run();
+        install(root, 460, registration ? 470 : 420);
+    }
+
+    private void navigateAuth(boolean register) {
+        try { showAuth(register); }
+        catch (Exception ex) { ex.printStackTrace(); }
+    }
+
+    private void showMain(String nickname) throws Exception {
+        Parent root = load("preview/main.fxml");
+        ((Label) root.lookup("#nickname")).setText(nickname);
+        ((Button) root.lookup("#logout")).setOnAction(e -> navigateAuth(false));
+        Label status = (Label) root.lookup("#status");
+        ((Button) root.lookup("#play")).setOnAction(e -> status.setText("Тестовый режим — запуск игры отключён"));
+        ((Button) root.lookup("#support")).setOnAction(e -> status.setText("Поддержка пока не подключена"));
+        ((Button) root.lookup("#profile")).setOnAction(e -> status.setText("Профиль: " + nickname));
+        ((Button) root.lookup("#settings")).setOnAction(e -> status.setText("Настройки появятся в следующей версии"));
+        Path photo = runtime.resolve("images/avrora/background.jpg");
+        if (Files.isRegularFile(photo)) {
+            ImageView image = (ImageView) root.lookup("#photo");
+            Image loaded = new Image(photo.toUri().toString());
+            if (!loaded.isError()) image.setImage(loaded);
+        }
+        wireWindow(root);
+        install(root, 1100, 700);
+    }
+
+    private void wireWindow(Parent root) {
         ((Button) root.lookup("#exit")).setOnAction(e -> stage.close());
         ((Button) root.lookup("#minimize")).setOnAction(e -> stage.setIconified(true));
-        ((Button) root.lookup("#settings")).setVisible(false);
-        stage.initStyle(StageStyle.UNDECORATED);
-        stage.setTitle("AVRORA Project — preview");
-        stage.setResizable(false);
-        Scene scene = new Scene(root);
-        stage.setScene(scene);
-        final double[] offset = new double[2];
-        var header = root.lookup("#header");
-        header.setOnMousePressed(e -> { offset[0] = e.getSceneX(); offset[1] = e.getSceneY(); });
-        header.setOnMouseDragged(e -> { stage.setX(e.getScreenX() - offset[0]); stage.setY(e.getScreenY() - offset[1]); });
-        update.run();
-        stage.show();
+        double[] offset = new double[2];
+        boolean[] dragging = {false};
+        root.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
+            dragging[0] = false;
+            if (e.getButton() != MouseButton.PRIMARY) return;
+            if (!(e.getTarget() instanceof Node node)) return;
+            for (Node n = node; n != null; n = n.getParent()) {
+                if (n instanceof ButtonBase || n instanceof TextInputControl || n instanceof ComboBoxBase
+                    || "createAccount".equals(n.getId()) || "forgotPass".equals(n.getId())) return;
+            }
+            offset[0] = e.getScreenX() - stage.getX();
+            offset[1] = e.getScreenY() - stage.getY();
+            dragging[0] = true;
+        });
+        root.addEventFilter(MouseEvent.MOUSE_DRAGGED, e -> {
+            if (dragging[0] && e.isPrimaryButtonDown()) {
+                stage.setX(e.getScreenX() - offset[0]);
+                stage.setY(e.getScreenY() - offset[1]);
+                e.consume();
+            }
+        });
+        root.addEventFilter(MouseEvent.MOUSE_RELEASED, e -> dragging[0] = false);
+    }
+
+    private void install(Parent root, double width, double height) {
+        stage.setScene(new Scene(root, width, height, Color.web("#141414")));
+        stage.sizeToScene();
+        stage.centerOnScreen();
     }
 }

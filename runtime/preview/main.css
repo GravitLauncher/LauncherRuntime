@@ -1,0 +1,25 @@
+ .main-root { -fx-background-color: #141414; -fx-border-color: #413b33; -fx-font-family: "Segoe UI"; }
+.label { -fx-text-fill: #dedbd5; }
+.sidebar { -fx-background-color: #191919; -fx-border-color: transparent #393630 transparent transparent; }
+.radiation { -fx-fill: #e9a332; }
+.brand { -fx-font-size: 30; -fx-font-weight: bold; }
+.subbrand { -fx-font-size: 12; -fx-text-fill: #e9a332; -fx-font-weight: bold; }
+.muted { -fx-text-fill: #88837a; -fx-font-size: 11; }
+.separator .line { -fx-border-color: #3a3732 transparent transparent transparent; }
+.server { -fx-background-color: #32271b; -fx-border-color: transparent transparent transparent #e9a332; -fx-border-width: 0 0 0 3; -fx-padding: 16 10; }
+.server-name { -fx-font-size: 17; -fx-font-weight: bold; }
+.online { -fx-text-fill: #84af64; -fx-font-size: 12; }
+.topbar { -fx-background-color: #1b1b1b; }
+.nav, .window { -fx-background-color: transparent; -fx-text-fill: #c1bdb5; -fx-background-radius: 0; -fx-cursor: hand; -fx-font-size: 14; }
+.nav:hover, .window:hover { -fx-background-color: #38332c; -fx-text-fill: #e9a332; }
+.window { -fx-font-size: 22; }
+.player { -fx-font-size: 16; -fx-font-weight: bold; }
+.hero { -fx-background-color: linear-gradient(to bottom right, #35332c, #1a1b19); }
+.shade { -fx-background-color: linear-gradient(to bottom, rgba(0,0,0,0.28), transparent 40%, rgba(0,0,0,0.83)); }
+.hero-title { -fx-font-size: 43; -fx-font-weight: bold; -fx-text-fill: #f0ede6; }
+.footer { -fx-background-color: rgba(15,15,15,0.85); }
+.play { -fx-background-color: #e9a332; -fx-text-fill: #151515; -fx-font-size: 23; -fx-font-weight: bold; -fx-background-radius: 0; -fx-cursor: hand; }
+.play:hover { -fx-background-color: #ffba49; }
+.status { -fx-text-fill: #aaa59d; -fx-font-size: 13; }
+.progress-bar .track { -fx-background-color: #2b2b2b; -fx-background-radius: 0; }
+.progress-bar .bar { -fx-background-color: #e9a332; -fx-background-radius: 0; }
