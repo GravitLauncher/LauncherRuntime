@@ -12,7 +12,7 @@
 .settings:hover { -fx-background-color: #29231D; -fx-text-fill: #F08A24; }
 .server { -fx-background-color: #29231D; -fx-border-color: transparent transparent #C96A1B transparent; -fx-border-width: 0 0 2 0; -fx-padding: 9 19; }
 .server-emblem { -fx-background-color: #141412; -fx-background-radius: 24; -fx-border-color: #76512A; -fx-border-radius: 24; }
-.radiation { -fx-fill: #C96A1B; }
+.radiation { -fx-fill: transparent; -fx-stroke: #C96A1B; -fx-stroke-width: 1.8; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
 .server-name { -fx-font-size: 16; -fx-font-weight: bold; }
 .online { -fx-text-fill: #A2A581; -fx-font-size: 12; }
 .demo { -fx-text-fill: #8A8175; -fx-font-size: 10; }
@@ -42,3 +42,30 @@
 .context-menu { -fx-background-color: #201D1A; -fx-border-color: #76512A; }
 .menu-item .label { -fx-text-fill: #D8D1C2; }
 .menu-item:focused { -fx-background-color: #59351D; }
+
+.window { -fx-padding: 7 8; }
+.window:hover .nav-icon { -fx-stroke: #F08A24; }
+#exit:hover .nav-icon { -fx-stroke: #F5EBDD; }
+.account-action { -fx-padding: 6; }
+.play { -fx-graphic-text-gap: 10; }
+.play-icon { -fx-fill: transparent; -fx-stroke: #191512; -fx-stroke-width: 2; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
+.play:pressed .play-icon { -fx-stroke: #F5EBDD; }
+.more { -fx-alignment: center; -fx-background-insets: 0; -fx-border-insets: 0; -fx-border-radius: 0; }
+.more > .label { -fx-alignment: center; -fx-padding: 0; -fx-graphic-text-gap: 0; }
+.more > .arrow-button { -fx-padding: 0; -fx-pref-width: 0; -fx-min-width: 0; -fx-max-width: 0; }
+.more > .arrow-button > .arrow { -fx-padding: 0; -fx-background-color: transparent; }
+.more:hover { -fx-background-color: #59351D; }
+.progress-bar { -fx-padding: 0; }
+.progress-bar .track, .progress-bar .bar { -fx-background-insets: 0; -fx-border-insets: 0; -fx-padding: 0; }
+.settings-overlay { -fx-background-color: rgba(0,0,0,0.72); }
+.settings-card { -fx-background-color: #151413; -fx-border-color: #76512A; -fx-padding: 24; }
+.settings-card .label { -fx-font-size: 15; }
+.settings-card .settings-title { -fx-font-size: 22; -fx-font-weight: bold; }
+.settings-card .settings-value { -fx-text-fill: #F08A24; }
+.settings-card .slider .track { -fx-background-color: #42362B; -fx-background-radius: 0; }
+.settings-card .slider .thumb { -fx-background-color: #C96A1B; -fx-background-radius: 0; }
+.settings-card .separator .line { -fx-border-color: #483A2C transparent transparent transparent; }
+.settings-secondary, .settings-primary { -fx-padding: 10 16; -fx-background-radius: 0; -fx-border-color: #76512A; -fx-cursor: hand; -fx-font-size: 13; }
+.settings-secondary { -fx-background-color: #24211E; -fx-text-fill: #D8D1C2; }
+.settings-primary { -fx-background-color: #C96A1B; -fx-text-fill: #191512; -fx-font-weight: bold; }
+.settings-secondary:hover, .settings-primary:hover { -fx-background-color: #F08A24; -fx-text-fill: #191512; }

@@ -83,3 +83,11 @@
 .secondary-action { -fx-graphic-text-gap: 8; -fx-content-display: left; }
 .auth-action-icon { -fx-fill: transparent; -fx-stroke: #F08A24; -fx-stroke-width: 2; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
 .secondary-action:hover .auth-action-icon, .secondary-action:pressed .auth-action-icon { -fx-stroke: #191512; }
+
+.window-button { -fx-padding: 5 7; }
+.auth-window-icon, .auth-login-icon { -fx-fill: transparent; -fx-stroke: #B4AA98; -fx-stroke-width: 2; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
+.window-button:hover .auth-window-icon { -fx-stroke: #F08A24; }
+.exit-button:hover .auth-window-icon { -fx-stroke: white; }
+#authButton { -fx-graphic-text-gap: 10; }
+#authButton.activeButton .auth-login-icon { -fx-stroke: #191512; }
+#authButton.unactiveButton .auth-login-icon { -fx-stroke: #9B9284; }

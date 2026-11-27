@@ -33,6 +33,7 @@ public final class AuthPreview extends Application {
     private Stage stage;
     private String rememberedName = "";
     private double mainScale = 1.0;
+    private double photoShade = 1.0;
     private record Account(String nickname, byte[] salt, byte[] hash) {}
 
     @Override public void start(Stage stage) throws Exception {
@@ -43,7 +44,7 @@ public final class AuthPreview extends Application {
         addAccount("Guts", "AvroraTest164");
         stage.initStyle(StageStyle.UNDECORATED);
         stage.setResizable(false);
-        stage.setTitle("AVRORA — тестовый режим");
+        stage.setTitle("AVRORA");
         showAuth();
         stage.show();
     }
@@ -138,10 +139,10 @@ public final class AuthPreview extends Application {
         ((Label) root.lookup("#nickname")).setText(nickname);
         ((Button) root.lookup("#logout")).setOnAction(e -> navigateAuth());
         Label status = (Label) root.lookup("#status");
-        ((Button) root.lookup("#play")).setOnAction(e -> status.setText("Тестовый режим — запуск игры отключён"));
+        ((Button) root.lookup("#play")).setOnAction(e -> status.setText("Игровой сервер пока не подключён"));
         ((Button) root.lookup("#support")).setOnAction(e -> openWebsite("support", status::setText));
         ((Button) root.lookup("#profile")).setOnAction(e -> openWebsite("profile", status::setText));
-        ((Button) root.lookup("#settings")).setOnAction(e -> status.setText("Настройки появятся в следующей версии"));
+        wireSettings(root);
         Path photo = runtime.resolve("images/avrora/background.jpg");
         if (Files.isRegularFile(photo)) {
             Region surface = (Region) root.lookup("#photo");
@@ -156,13 +157,49 @@ public final class AuthPreview extends Application {
         MenuButton menu = (MenuButton) root.lookup(".more");
         for (MenuItem item : menu.getItems()) {
             if ("checkFiles".equals(item.getId())) {
-                item.setOnAction(e -> status.setText("Проверка файлов недоступна в тестовом режиме"));
+                item.setOnAction(e -> status.setText("Игровые файлы пока не подключены"));
             } else if ("showSettings".equals(item.getId())) {
                 item.setOnAction(e -> ((Button) root.lookup("#settings")).fire());
             }
         }
         wireWindow(root);
         install(root, 1100, 700, true);
+    }
+
+    private void wireSettings(Parent root) {
+        StackPane overlay = (StackPane) root.lookup("#settingsOverlay");
+        Slider scale = (Slider) root.lookup("#scaleSlider");
+        Slider shade = (Slider) root.lookup("#shadeSlider");
+        Label scaleValue = (Label) root.lookup("#scaleValue");
+        Label shadeValue = (Label) root.lookup("#shadeValue");
+        Node photoShadeNode = root.lookup("#shade");
+        photoShadeNode.setOpacity(photoShade);
+        scale.valueProperty().addListener((o, a, b) -> scaleValue.setText(Math.round(b.doubleValue()) + "%"));
+        shade.valueProperty().addListener((o, a, b) -> shadeValue.setText(Math.round(b.doubleValue()) + "%"));
+        Runnable close = () -> {
+            overlay.setVisible(false);
+            overlay.setManaged(false);
+        };
+        ((Button) root.lookup("#settings")).setOnAction(e -> {
+            scale.setValue(mainScale * 100);
+            shade.setValue(photoShade * 100);
+            scaleValue.setText(Math.round(scale.getValue()) + "%");
+            shadeValue.setText(Math.round(shade.getValue()) + "%");
+            overlay.setManaged(true);
+            overlay.setVisible(true);
+            ((Button) root.lookup("#closeSettings")).requestFocus();
+        });
+        ((Button) root.lookup("#closeSettings")).setOnAction(e -> close.run());
+        ((Button) root.lookup("#resetSettings")).setOnAction(e -> {
+            scale.setValue(100);
+            shade.setValue(100);
+        });
+        ((Button) root.lookup("#applySettings")).setOnAction(e -> {
+            photoShade = shade.getValue() / 100;
+            photoShadeNode.setOpacity(photoShade);
+            resizeMain(scale.getValue() / 100, stage.getX(), stage.getY(), 1100, 700);
+            close.run();
+        });
     }
 
     private void openWebsite(String action, Consumer<String> message) {
@@ -195,8 +232,8 @@ public final class AuthPreview extends Application {
     private static boolean isControl(Object target) {
         if (!(target instanceof Node node)) return false;
         for (Node n = node; n != null; n = n.getParent()) {
-            if (n instanceof ButtonBase || n instanceof TextInputControl
-                    || n instanceof ComboBoxBase || n instanceof MenuButton) return true;
+            if ("settingsOverlay".equals(n.getId()) || n instanceof ButtonBase || n instanceof TextInputControl
+                    || n instanceof ComboBoxBase || n instanceof MenuButton || n instanceof Slider) return true;
         }
         return false;
     }

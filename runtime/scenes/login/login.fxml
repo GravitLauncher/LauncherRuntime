@@ -15,9 +15,9 @@
                 AnchorPane.topAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
         <HBox id="controls" alignment="CENTER_RIGHT" spacing="2"
               AnchorPane.rightAnchor="10" AnchorPane.topAnchor="7">
-            <Button id="settings" styleClass="window-button" text="⚙" accessibleText="Настройки"/>
-            <Button id="minimize" styleClass="window-button" text="−" accessibleText="Свернуть"/>
-            <Button id="exit" styleClass="window-button,exit-button" text="×" accessibleText="Закрыть"/>
+            <Button id="settings" text="" styleClass="window-button" accessibleText="Настройки"><graphic><Group><SVGPath content="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915 M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0" styleClass="auth-window-icon"><transforms><Scale x="0.65" y="0.65"/></transforms></SVGPath></Group></graphic></Button>
+            <Button id="minimize" text="" styleClass="window-button" accessibleText="Свернуть"><graphic><Group><SVGPath content="M5 12h14" styleClass="auth-window-icon"><transforms><Scale x="0.65" y="0.65"/></transforms></SVGPath></Group></graphic></Button>
+            <Button id="exit" text="" styleClass="window-button,exit-button" accessibleText="Закрыть"><graphic><Group><SVGPath content="M18 6 6 18 M6 6l12 12" styleClass="auth-window-icon"><transforms><Scale x="0.65" y="0.65"/></transforms></SVGPath></Group></graphic></Button>
         </HBox>
     </AnchorPane>
     <VBox alignment="CENTER" spacing="0" mouseTransparent="true"
@@ -33,7 +33,7 @@
         <CheckBox id="autoenter" text="%runtime.scenes.login.autoenter" minHeight="22"/>
         <CheckBox id="savePassword" text="%runtime.scenes.login.savePassword" visible="false" managed="false"/>
         <Button id="authButton" defaultButton="true" maxWidth="Infinity" prefHeight="54"
-                minHeight="54" styleClass="unactiveButton" text="%runtime.scenes.login.goAuth"/>
+                minHeight="54" styleClass="unactiveButton" text="%runtime.scenes.login.goAuth"><graphic><Group><SVGPath content="m10 17 5-5-5-5 M15 12H3 M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" styleClass="auth-login-icon"><transforms><Scale x="0.76" y="0.76"/></transforms></SVGPath></Group></graphic></Button>
         <HBox alignment="CENTER" spacing="10">
             <Button id="createAccount" text="Регистрация" maxWidth="Infinity" prefWidth="176"
                     minHeight="36" styleClass="secondary-action" HBox.hgrow="ALWAYS">

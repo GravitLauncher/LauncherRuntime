@@ -1,0 +1,1 @@
+Icons adapted from https://github.com/lucide-icons/lucide (settings, headset, user-round, log-out, minus, x, play, ellipsis-vertical, folder-check, log-in, radiation). See ../scenes/login/LUCIDE-LICENSE.txt for the license text.

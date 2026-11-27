@@ -11,20 +11,17 @@
     <HBox alignment="CENTER_RIGHT" spacing="5" prefHeight="46" styleClass="title-strip"
           AnchorPane.topAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
         <padding><Insets right="12"/></padding>
-        <Button id="minimize" text="−" styleClass="window" accessibleText="Свернуть"/>
-        <Button id="exit" text="×" styleClass="window" accessibleText="Закрыть"/>
+        <Button id="minimize" text="" styleClass="window" accessibleText="Свернуть"><graphic><Group><SVGPath content="M5 12h14" styleClass="nav-icon"><transforms><Scale x="0.76" y="0.76"/></transforms></SVGPath></Group></graphic></Button>
+        <Button id="exit" text="" styleClass="window" accessibleText="Закрыть"><graphic><Group><SVGPath content="M18 6 6 18 M6 6l12 12" styleClass="nav-icon"><transforms><Scale x="0.76" y="0.76"/></transforms></SVGPath></Group></graphic></Button>
     </HBox>
     <VBox prefWidth="285" styleClass="sidebar" spacing="0"
           AnchorPane.topAnchor="46" AnchorPane.leftAnchor="0" AnchorPane.bottomAnchor="0">
         <StackPane prefHeight="122" minHeight="122" styleClass="brand-panel">
             <Label text="AVRORA" styleClass="brand"/>
         </StackPane>
-        <Button id="settings" text="Настройки" maxWidth="Infinity" minHeight="54" styleClass="settings">
-            <graphic><Group><SVGPath content="M4 7 H20 M4 17 H20 M9 4 V10 M15 14 V20" styleClass="nav-icon"><transforms><Scale x="0.76" y="0.76"/></transforms></SVGPath></Group></graphic>
-        </Button>
         <HBox alignment="CENTER_LEFT" spacing="13" minHeight="66" styleClass="server">
             <StackPane minWidth="43" minHeight="43" maxWidth="43" maxHeight="43" styleClass="server-emblem">
-                <Group><SVGPath content="M20 20 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M17 13 L10 1 A22 22 0 0 1 30 1 L23 13 A8 8 0 0 0 17 13 Z M27 21 L41 21 A22 22 0 0 1 31 39 L24 27 A8 8 0 0 0 27 21 Z M13 21 L-1 21 A22 22 0 0 0 9 39 L16 27 A8 8 0 0 1 13 21 Z" styleClass="radiation"><transforms><Scale x="0.64" y="0.64"/></transforms></SVGPath></Group>
+                <Group><SVGPath content="M12 12h.01 M14 15.4641a4 4 0 0 1-4 0L7.52786 19.74597 A 1 1 0 0 0 7.99303 21.16211 10 10 0 0 0 16.00697 21.16211 1 1 0 0 0 16.47214 19.74597z M16 12a4 4 0 0 0-2-3.464l2.472-4.282a1 1 0 0 1 1.46-.305 10 10 0 0 1 4.006 6.94A1 1 0 0 1 21 12z M8 12a4 4 0 0 1 2-3.464L7.528 4.254a1 1 0 0 0-1.46-.305 10 10 0 0 0-4.006 6.94A1 1 0 0 0 3 12z" styleClass="radiation"><transforms><Scale x="1.15" y="1.15"/></transforms></SVGPath></Group>
             </StackPane>
             <VBox alignment="CENTER_LEFT" spacing="3" HBox.hgrow="ALWAYS">
                 <Label text="STALWAR" styleClass="server-name"/>
@@ -32,33 +29,24 @@
             </VBox>
         </HBox>
         <Region VBox.vgrow="ALWAYS"/>
-        <Label text="ТЕСТОВЫЙ РЕЖИМ" styleClass="demo">
-            <padding><Insets left="17" bottom="16"/></padding>
-        </Label>
     </VBox>
     <StackPane styleClass="hero" AnchorPane.topAnchor="46" AnchorPane.leftAnchor="285"
                AnchorPane.rightAnchor="0" AnchorPane.bottomAnchor="0">
         <Pane id="photo" mouseTransparent="true"/>
-        <Pane styleClass="shade" mouseTransparent="true"/>
+        <Pane id="shade" styleClass="shade" mouseTransparent="true"/>
         <AnchorPane>
             <HBox alignment="CENTER_LEFT" spacing="26" prefHeight="54" styleClass="topbar"
-                  AnchorPane.topAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="220">
+                  AnchorPane.topAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="268">
                 <padding><Insets left="26" right="28"/></padding>
-                <Button id="support" text="Поддержка" styleClass="nav">
-                    <graphic><Group><SVGPath content="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4L15 12l-3-3z" styleClass="nav-icon"><transforms><Scale x="0.76" y="0.76"/></transforms></SVGPath></Group></graphic>
-                </Button>
-                <Button id="profile" text="Профиль" styleClass="nav">
-                    <graphic><Group><SVGPath content="M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8 M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" styleClass="nav-icon"><transforms><Scale x="0.76" y="0.76"/></transforms></SVGPath></Group></graphic>
-                </Button>
+                <Button id="support" text="Поддержка" styleClass="nav"><graphic><Group><SVGPath content="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z M21 16v2a4 4 0 0 1-4 4h-5" styleClass="nav-icon"><transforms><Scale x="0.76" y="0.76"/></transforms></SVGPath></Group></graphic></Button>
+                <Button id="profile" text="Профиль" styleClass="nav"><graphic><Group><SVGPath content="M7 8a5 5 0 1 0 10 0a5 5 0 1 0-10 0 M20 21a8 8 0 0 0-16 0" styleClass="nav-icon"><transforms><Scale x="0.76" y="0.76"/></transforms></SVGPath></Group></graphic></Button>
             </HBox>
-            <HBox alignment="CENTER_RIGHT" spacing="14" prefWidth="245" prefHeight="54" styleClass="player-panel"
+            <HBox alignment="CENTER_RIGHT" spacing="10" prefWidth="293" prefHeight="54" styleClass="player-panel"
                   AnchorPane.topAnchor="0" AnchorPane.rightAnchor="0">
                 <padding><Insets left="35" right="15"/></padding>
-                <Label id="nickname" text="" maxWidth="165" styleClass="player"/>
-                <Button id="logout" text="" accessibleText="Выйти из аккаунта" styleClass="nav">
-                    <graphic><Group><SVGPath content="M10 17l5-5-5-5 M15 12H3 M13 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" styleClass="nav-icon"><transforms><Scale x="0.76" y="0.76"/></transforms></SVGPath></Group></graphic>
-                    <tooltip><Tooltip text="Выйти из аккаунта"/></tooltip>
-                </Button>
+                <Label id="nickname" text="" maxWidth="175" styleClass="player"/>
+                <Button id="settings" text="" accessibleText="Настройки" styleClass="nav,account-action"><graphic><Group><SVGPath content="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915 M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0" styleClass="nav-icon"><transforms><Scale x="0.85" y="0.85"/></transforms></SVGPath></Group></graphic><tooltip><Tooltip text="Настройки"/></tooltip></Button>
+                <Button id="logout" text="" accessibleText="Выйти из аккаунта" styleClass="nav,account-action"><graphic><Group><SVGPath content="m16 17 5-5-5-5 M21 12H9 M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" styleClass="nav-icon"><transforms><Scale x="0.76" y="0.76"/></transforms></SVGPath></Group></graphic></Button>
             </HBox>
             <VBox spacing="9" AnchorPane.topAnchor="143" AnchorPane.leftAnchor="25" AnchorPane.rightAnchor="25">
                 <Label text="STALWAR" styleClass="hero-title"/>
@@ -68,18 +56,38 @@
             </VBox>
             <HBox alignment="BOTTOM_LEFT" spacing="8" styleClass="footer"
                   AnchorPane.leftAnchor="25" AnchorPane.rightAnchor="25" AnchorPane.bottomAnchor="22">
-                <Button id="play" text="ИГРАТЬ  ▶" prefWidth="202" minWidth="202" prefHeight="54" styleClass="play"/>
+                <Button id="play" text="ИГРАТЬ" prefWidth="202" minWidth="202" prefHeight="54" styleClass="play" contentDisplay="RIGHT"><graphic><Group><SVGPath content="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" styleClass="play-icon"><transforms><Scale x="0.82" y="0.82"/></transforms></SVGPath></Group></graphic></Button>
                 <VBox spacing="5" HBox.hgrow="ALWAYS">
-                    <Label id="status" text="Готово к запуску · тестовый режим" styleClass="status" maxWidth="Infinity"/>
-                    <ProgressBar progress="0" maxWidth="Infinity" prefHeight="19" minHeight="19"/>
+                    <Label id="status" text="Ожидание запуска" styleClass="status" maxWidth="Infinity"/>
+                    <ProgressBar progress="0" maxWidth="Infinity" prefHeight="26" minHeight="26" maxHeight="26"/>
                 </VBox>
-                <MenuButton text="⋮" prefWidth="32" prefHeight="31" styleClass="more">
+                <MenuButton id="more" text="" accessibleText="Дополнительно" prefWidth="26" minWidth="26" maxWidth="26" prefHeight="26" minHeight="26" maxHeight="26" styleClass="more"><graphic><Group><SVGPath content="M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0 M11 5a1 1 0 1 0 2 0a1 1 0 1 0-2 0 M11 19a1 1 0 1 0 2 0a1 1 0 1 0-2 0" styleClass="nav-icon"><transforms><Scale x="0.70" y="0.70"/></transforms></SVGPath></Group></graphic>
                     <items>
-                        <MenuItem id="checkFiles" text="Проверить файлы"/>
-                        <MenuItem id="showSettings" text="Настройки"/>
+                        <MenuItem id="checkFiles" text="Проверить файлы"><graphic><Group><SVGPath content="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z M9 13 2 2 4-4" styleClass="nav-icon"><transforms><Scale x="0.76" y="0.76"/></transforms></SVGPath></Group></graphic></MenuItem>
+                        <MenuItem id="showSettings" text="Настройки"><graphic><Group><SVGPath content="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915 M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0" styleClass="nav-icon"><transforms><Scale x="0.76" y="0.76"/></transforms></SVGPath></Group></graphic></MenuItem>
                     </items>
                 </MenuButton>
             </HBox>
         </AnchorPane>
+    </StackPane>
+    <StackPane id="settingsOverlay" visible="false" managed="false" styleClass="settings-overlay"
+               AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
+        <VBox spacing="18" maxWidth="460" maxHeight="350" styleClass="settings-card">
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Label text="НАСТРОЙКИ" styleClass="settings-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button id="closeSettings" text="" accessibleText="Закрыть настройки" styleClass="nav"><graphic><Group><SVGPath content="M18 6 6 18 M6 6l12 12" styleClass="nav-icon"><transforms><Scale x="0.76" y="0.76"/></transforms></SVGPath></Group></graphic></Button>
+            </HBox>
+            <Separator/>
+            <HBox alignment="CENTER_LEFT"><Label text="Масштаб интерфейса"/><Region HBox.hgrow="ALWAYS"/><Label id="scaleValue" text="100%" styleClass="settings-value"/></HBox>
+            <Slider id="scaleSlider" min="65" max="150" value="100" blockIncrement="5"/>
+            <HBox alignment="CENTER_LEFT"><Label text="Затемнение фотографии"/><Region HBox.hgrow="ALWAYS"/><Label id="shadeValue" text="100%" styleClass="settings-value"/></HBox>
+            <Slider id="shadeSlider" min="0" max="100" value="100" blockIncrement="5"/>
+            <Region VBox.vgrow="ALWAYS"/>
+            <HBox spacing="10" alignment="CENTER_RIGHT">
+                <Button id="resetSettings" text="По умолчанию" styleClass="settings-secondary"/>
+                <Button id="applySettings" text="Применить" styleClass="settings-primary"/>
+            </HBox>
+        </VBox>
     </StackPane>
 </AnchorPane>
