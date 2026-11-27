@@ -72,7 +72,7 @@
     </StackPane>
     <StackPane id="settingsOverlay" visible="false" managed="false" styleClass="settings-overlay"
                AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
-        <VBox spacing="18" maxWidth="560" maxHeight="390" styleClass="settings-card">
+        <VBox spacing="18" maxWidth="560" maxHeight="290" styleClass="settings-card">
             <HBox alignment="CENTER_LEFT" spacing="10">
                 <Label text="НАСТРОЙКИ" styleClass="settings-title"/>
                 <Region HBox.hgrow="ALWAYS"/>
@@ -88,8 +88,6 @@
             </HBox>
             <Label text="По умолчанию: C:\AVRORA" styleClass="settings-hint"/>
             <Label id="downloadError" text="" wrapText="true" minHeight="24" styleClass="settings-error"/>
-            <HBox alignment="CENTER_LEFT"><Label text="Затемнение фотографии"/><Region HBox.hgrow="ALWAYS"/><Label id="shadeValue" text="100%" styleClass="settings-value"/></HBox>
-            <Slider id="shadeSlider" min="0" max="100" value="100" blockIncrement="5"/>
             <Region VBox.vgrow="ALWAYS"/>
             <HBox spacing="10" alignment="CENTER_RIGHT">
                 <Button id="resetSettings" text="По умолчанию" styleClass="settings-secondary"/>

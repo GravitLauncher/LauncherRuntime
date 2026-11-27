@@ -36,7 +36,6 @@ public final class AuthPreview extends Application {
     private Stage stage;
     private String rememberedName = "";
     private double mainScale = 1.0;
-    private double photoShade = 1.0;
     private Path downloadDirectory = DownloadDirectory.load();
     private record Account(String nickname, byte[] salt, byte[] hash) {}
 
@@ -174,11 +173,6 @@ public final class AuthPreview extends Application {
         StackPane overlay = (StackPane) root.lookup("#settingsOverlay");
         TextField path = (TextField) root.lookup("#downloadPath");
         Label error = (Label) root.lookup("#downloadError");
-        Slider shade = (Slider) root.lookup("#shadeSlider");
-        Label shadeValue = (Label) root.lookup("#shadeValue");
-        Node photoShadeNode = root.lookup("#shade");
-        photoShadeNode.setOpacity(photoShade);
-        shade.valueProperty().addListener((o, a, b) -> shadeValue.setText(Math.round(b.doubleValue()) + "%"));
         path.textProperty().addListener((o, a, b) -> error.setText(""));
         Runnable close = () -> {
             overlay.setVisible(false);
@@ -187,8 +181,6 @@ public final class AuthPreview extends Application {
         ((Button) root.lookup("#settings")).setOnAction(e -> {
             path.setText(downloadDirectory.toString());
             error.setText("");
-            shade.setValue(photoShade * 100);
-            shadeValue.setText(Math.round(shade.getValue()) + "%");
             overlay.setManaged(true);
             overlay.setVisible(true);
             ((Button) root.lookup("#closeSettings")).requestFocus();
@@ -207,7 +199,6 @@ public final class AuthPreview extends Application {
         ((Button) root.lookup("#closeSettings")).setOnAction(e -> close.run());
         ((Button) root.lookup("#resetSettings")).setOnAction(e -> {
             path.setText(DownloadDirectory.defaultPath().toString());
-            shade.setValue(100);
         });
         ((Button) root.lookup("#applySettings")).setOnAction(e -> {
             try {
@@ -228,8 +219,6 @@ public final class AuthPreview extends Application {
                 }
                 DownloadDirectory.save(selected);
                 downloadDirectory = selected;
-                photoShade = shade.getValue() / 100;
-                photoShadeNode.setOpacity(photoShade);
                 close.run();
             } catch (InvalidPathException ex) {
                 error.setText("Некорректный путь к папке.");
