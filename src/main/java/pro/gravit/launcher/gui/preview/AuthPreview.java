@@ -6,6 +6,11 @@ import javafx.scene.*;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.input.ScrollEvent;
+import javafx.scene.transform.Scale;
+import java.net.URI;
+import java.io.IOException;
+import java.util.function.Consumer;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
@@ -27,6 +32,7 @@ public final class AuthPreview extends Application {
     private ResourceBundle bundle;
     private Stage stage;
     private String rememberedName = "";
+    private double mainScale = 1.0;
     private record Account(String nickname, byte[] salt, byte[] hash) {}
 
     @Override public void start(Stage stage) throws Exception {
@@ -38,7 +44,7 @@ public final class AuthPreview extends Application {
         stage.initStyle(StageStyle.UNDECORATED);
         stage.setResizable(false);
         stage.setTitle("AVRORA — тестовый режим");
-        showAuth(false);
+        showAuth();
         stage.show();
     }
 
@@ -63,7 +69,7 @@ public final class AuthPreview extends Application {
         return FXMLLoader.load(runtime.resolve(file).toUri().toURL(), bundle);
     }
 
-    private void showAuth(boolean registration) throws Exception {
+    private void showAuth() throws Exception {
         Parent root = load("scenes/login/login.fxml");
         Parent method = load("scenes/login/methods/loginpassword.fxml");
         StackPane content = (StackPane) root.lookup("#content");
@@ -79,19 +85,8 @@ public final class AuthPreview extends Application {
         CheckBox remember = (CheckBox) root.lookup("#autoenter");
         remember.setText("Запомнить никнейм");
         remember.setSelected(!rememberedName.isEmpty());
-        remember.setVisible(!registration);
-        remember.setManaged(!registration);
-        Label heading = (Label) root.lookup(".auth-heading");
         Button auth = (Button) root.lookup("#authButton");
-        heading.setText(registration ? "РЕГИСТРАЦИЯ" : "");
-        heading.setVisible(registration);
-        heading.setManaged(registration);
-        auth.setText(registration ? "Создать аккаунт" : "Авторизация");
-        PasswordField confirm = new PasswordField();
-        confirm.setPromptText("Повторите пароль");
-        confirm.setPrefHeight(46);
-        confirm.setAlignment(Pos.CENTER);
-        if (registration) ((VBox) method).getChildren().add(confirm);
+        auth.setText("Авторизация");
 
         Label message = new Label();
         message.getStyleClass().add("preview-message");
@@ -101,13 +96,12 @@ public final class AuthPreview extends Application {
         ((VBox) content.getParent()).getChildren().add(message);
         Button registerLink = (Button) root.lookup("#createAccount");
         Button forgot = (Button) root.lookup("#forgotPass");
-        registerLink.setText(registration ? "Назад ко входу" : "Регистрация");
+        registerLink.setText("Регистрация");
         forgot.setText("Сброс пароля");
-        forgot.setOnAction(e -> message.setText("Сброс пароля будет доступен после подключения сервера."));
-        registerLink.setOnAction(e -> navigateAuth(!registration));
+        forgot.setOnAction(e -> openWebsite("resetPassword", message::setText));
+        registerLink.setOnAction(e -> openWebsite("registration", message::setText));
         Runnable update = () -> {
-            boolean ready = !login.getText().isBlank() && !password.getText().isEmpty()
-                    && (!registration || !confirm.getText().isEmpty());
+            boolean ready = !login.getText().isBlank() && !password.getText().isEmpty();
             auth.getStyleClass().removeAll("activeButton", "unactiveButton");
             auth.getStyleClass().add(ready ? "activeButton" : "unactiveButton");
             auth.setDisable(!ready);
@@ -115,29 +109,9 @@ public final class AuthPreview extends Application {
         };
         login.textProperty().addListener((o,a,b) -> update.run());
         password.textProperty().addListener((o,a,b) -> update.run());
-        confirm.textProperty().addListener((o,a,b) -> update.run());
         auth.setOnAction(e -> {
             String nickname = login.getText().strip();
             String secret = password.getText();
-            if (registration) {
-                if (!nickname.matches("[A-Za-z0-9_]{3,16}")) {
-                    message.setText("Никнейм: 3–16 латинских букв, цифр или _."); return;
-                }
-                if (secret.length() < 8 || secret.length() > 128) {
-                    message.setText("Пароль должен содержать от 8 до 128 символов."); return;
-                }
-                if (!secret.equals(confirm.getText())) {
-                    message.setText("Пароли не совпадают."); return;
-                }
-                if (accounts.containsKey(key(nickname))) {
-                    message.setText("Этот никнейм уже занят."); return;
-                }
-                addAccount(nickname, secret);
-                rememberedName = nickname;
-                password.clear();
-                confirm.clear();
-                navigateAuth(false);
-            } else {
                 Account account = accounts.get(key(nickname));
                 if (account == null || !MessageDigest.isEqual(account.hash(), hash(secret, account.salt()))) {
                     password.clear();
@@ -147,27 +121,26 @@ public final class AuthPreview extends Application {
                 password.clear();
                 try { showMain(account.nickname()); }
                 catch (Exception ex) { message.setText("Не удалось открыть главное окно."); ex.printStackTrace(); }
-            }
         });
         root.lookup("#settings").setVisible(false);
         wireWindow(root);
         update.run();
-        install(root, 440, registration ? 500 : 460);
+        install(root, 440, 460, false);
     }
 
-    private void navigateAuth(boolean register) {
-        try { showAuth(register); }
+    private void navigateAuth() {
+        try { showAuth(); }
         catch (Exception ex) { ex.printStackTrace(); }
     }
 
     private void showMain(String nickname) throws Exception {
         Parent root = load("preview/main.fxml");
         ((Label) root.lookup("#nickname")).setText(nickname);
-        ((Button) root.lookup("#logout")).setOnAction(e -> navigateAuth(false));
+        ((Button) root.lookup("#logout")).setOnAction(e -> navigateAuth());
         Label status = (Label) root.lookup("#status");
         ((Button) root.lookup("#play")).setOnAction(e -> status.setText("Тестовый режим — запуск игры отключён"));
-        ((Button) root.lookup("#support")).setOnAction(e -> status.setText("Поддержка пока не подключена"));
-        ((Button) root.lookup("#profile")).setOnAction(e -> status.setText("Профиль: " + nickname));
+        ((Button) root.lookup("#support")).setOnAction(e -> openWebsite("support", status::setText));
+        ((Button) root.lookup("#profile")).setOnAction(e -> openWebsite("profile", status::setText));
         ((Button) root.lookup("#settings")).setOnAction(e -> status.setText("Настройки появятся в следующей версии"));
         Path photo = runtime.resolve("images/avrora/background.jpg");
         if (Files.isRegularFile(photo)) {
@@ -189,39 +162,161 @@ public final class AuthPreview extends Application {
             }
         }
         wireWindow(root);
-        install(root, 930, 580);
+        install(root, 1100, 700, true);
+    }
+
+    private void openWebsite(String action, Consumer<String> message) {
+        Properties settings = new Properties();
+        Path config = runtime.resolve("preview/website.properties");
+        try (var in = Files.newBufferedReader(config)) {
+            settings.load(in);
+            String url = settings.getProperty(action, "").strip();
+            if (url.isEmpty()) {
+                message.accept("Адрес сайта пока не настроен.");
+                return;
+            }
+            URI uri = URI.create(url);
+            if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null
+                    || uri.getUserInfo() != null) {
+                message.accept("Укажите корректный HTTPS-адрес сайта.");
+                return;
+            }
+            getHostServices().showDocument(uri.toASCIIString());
+        } catch (IOException | RuntimeException ex) {
+            message.accept("Не удалось открыть сайт. Проверьте website.properties.");
+        }
     }
 
     private void wireWindow(Parent root) {
         ((Button) root.lookup("#exit")).setOnAction(e -> stage.close());
         ((Button) root.lookup("#minimize")).setOnAction(e -> stage.setIconified(true));
-        double[] offset = new double[2];
-        boolean[] dragging = {false};
-        root.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
-            dragging[0] = false;
-            if (e.getButton() != MouseButton.PRIMARY) return;
-            if (!(e.getTarget() instanceof Node node)) return;
-            for (Node n = node; n != null; n = n.getParent()) {
-                if (n instanceof ButtonBase || n instanceof TextInputControl || n instanceof ComboBoxBase || n instanceof MenuButton
-                    || "createAccount".equals(n.getId()) || "forgotPass".equals(n.getId())) return;
+    }
+
+    private static boolean isControl(Object target) {
+        if (!(target instanceof Node node)) return false;
+        for (Node n = node; n != null; n = n.getParent()) {
+            if (n instanceof ButtonBase || n instanceof TextInputControl
+                    || n instanceof ComboBoxBase || n instanceof MenuButton) return true;
+        }
+        return false;
+    }
+
+    private static final double MIN_SCALE = 0.65;
+    private static final double MAX_SCALE = 1.50;
+    private static final double EDGE = 7;
+
+    private static double clamp(double value) {
+        return Math.max(MIN_SCALE, Math.min(MAX_SCALE, value));
+    }
+
+    private void resizeMain(double scale, double x, double y, double width, double height) {
+        mainScale = clamp(scale);
+        stage.setWidth(width * mainScale);
+        stage.setHeight(height * mainScale);
+        stage.setX(x);
+        stage.setY(y);
+    }
+
+    private void install(Parent root, double width, double height, boolean scalable) {
+        // Keep the original FXML layout at its design dimensions. Scale the entire
+        // live scene uniformly, rather than resizing individual controls.
+        Region design = (Region) root;
+        design.setManaged(false);
+        design.resize(width, height);
+        Scale transform = new Scale(1, 1, 0, 0);
+        design.getTransforms().add(transform);
+        Pane viewport = new Pane(design) {
+            @Override protected void layoutChildren() {
+                design.resizeRelocate(0, 0, width, height);
+                double factor = Math.min(getWidth() / width, getHeight() / height);
+                if (factor <= 0) return;
+                transform.setX(factor);
+                transform.setY(factor);
+                design.setTranslateX((getWidth() - width * factor) / 2);
+                design.setTranslateY((getHeight() - height * factor) / 2);
             }
-            offset[0] = e.getScreenX() - stage.getX();
-            offset[1] = e.getScreenY() - stage.getY();
-            dragging[0] = true;
+        };
+        viewport.setStyle("-fx-background-color: #101010;");
+        double initial = scalable ? mainScale : 1;
+        Scene scene = new Scene(viewport, width * initial, height * initial, Color.web("#101010"));
+        // Undecorated stages have no OS resize borders; implement all eight
+        // directions and Alt+drag from empty space explicitly.
+        final double[] press = new double[6];
+        final int[] edges = new int[2];
+        final boolean[] moving = {false};
+        final boolean[] resizing = {false};
+
+        scene.addEventFilter(MouseEvent.MOUSE_MOVED, e -> {
+            if (!scalable || moving[0] || resizing[0]) return;
+            int h = e.getSceneX() <= EDGE ? -1 : e.getSceneX() >= scene.getWidth() - EDGE ? 1 : 0;
+            int v = e.getSceneY() <= EDGE ? -1 : e.getSceneY() >= scene.getHeight() - EDGE ? 1 : 0;
+            scene.setCursor(h == -1 && v == -1 ? Cursor.NW_RESIZE
+                    : h == 1 && v == -1 ? Cursor.NE_RESIZE
+                    : h == -1 && v == 1 ? Cursor.SW_RESIZE
+                    : h == 1 && v == 1 ? Cursor.SE_RESIZE
+                    : h == -1 ? Cursor.W_RESIZE : h == 1 ? Cursor.E_RESIZE
+                    : v == -1 ? Cursor.N_RESIZE : v == 1 ? Cursor.S_RESIZE : Cursor.DEFAULT);
         });
-        root.addEventFilter(MouseEvent.MOUSE_DRAGGED, e -> {
-            if (dragging[0] && e.isPrimaryButtonDown()) {
-                stage.setX(e.getScreenX() - offset[0]);
-                stage.setY(e.getScreenY() - offset[1]);
+        scene.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
+            moving[0] = resizing[0] = false;
+            if (e.getButton() != MouseButton.PRIMARY) return;
+            int h = e.getSceneX() <= EDGE ? -1 : e.getSceneX() >= scene.getWidth() - EDGE ? 1 : 0;
+            int v = e.getSceneY() <= EDGE ? -1 : e.getSceneY() >= scene.getHeight() - EDGE ? 1 : 0;
+            if (scalable && (h != 0 || v != 0 || (e.isAltDown() && !isControl(e.getTarget())))) {
+                if (h == 0 && v == 0) { h = 1; v = 1; }
+                edges[0] = h; edges[1] = v;
+                resizing[0] = true;
+            } else if (!isControl(e.getTarget())) {
+                moving[0] = true;
+            } else return;
+            press[0] = e.getScreenX(); press[1] = e.getScreenY();
+            press[2] = stage.getX(); press[3] = stage.getY();
+            press[4] = stage.getWidth(); press[5] = stage.getHeight();
+            if (resizing[0]) e.consume();
+        });
+        scene.addEventFilter(MouseEvent.MOUSE_DRAGGED, e -> {
+            if (!e.isPrimaryButtonDown()) return;
+            double dx = e.getScreenX() - press[0];
+            double dy = e.getScreenY() - press[1];
+            if (resizing[0]) {
+                double oldScale = press[4] / width;
+                double sx = edges[0] == 0 ? 0 : dx * edges[0] / width;
+                double sy = edges[1] == 0 ? 0 : dy * edges[1] / height;
+                double delta = Math.abs(sx) >= Math.abs(sy) ? sx : sy;
+                double next = clamp(oldScale + delta);
+                double x = edges[0] < 0 ? press[2] + press[4] - width * next : press[2];
+                double y = edges[1] < 0 ? press[3] + press[5] - height * next : press[3];
+                resizeMain(next, x, y, width, height);
+                e.consume();
+            } else if (moving[0]) {
+                stage.setX(press[2] + dx);
+                stage.setY(press[3] + dy);
                 e.consume();
             }
         });
-        root.addEventFilter(MouseEvent.MOUSE_RELEASED, e -> dragging[0] = false);
-    }
-
-    private void install(Parent root, double width, double height) {
-        stage.setScene(new Scene(root, width, height, Color.web("#141414")));
-        stage.sizeToScene();
+        scene.addEventFilter(MouseEvent.MOUSE_RELEASED, e -> {
+            boolean wasResizing = resizing[0];
+            moving[0] = resizing[0] = false;
+            if (wasResizing) e.consume();
+        });
+        if (scalable) {
+            scene.addEventFilter(ScrollEvent.SCROLL, e -> {
+                if (!e.isControlDown() || e.getDeltaY() == 0) return;
+                double next = clamp(mainScale + (e.getDeltaY() > 0 ? 0.05 : -0.05));
+                resizeMain(next, stage.getX(), stage.getY(), width, height);
+                e.consume();
+            });
+            scene.setOnKeyPressed(e -> {
+                if (e.isControlDown() && (e.getCode() == javafx.scene.input.KeyCode.DIGIT0
+                        || e.getCode() == javafx.scene.input.KeyCode.NUMPAD0)) {
+                    resizeMain(1, stage.getX(), stage.getY(), width, height);
+                    e.consume();
+                }
+            });
+        }
+        stage.setScene(scene);
+        stage.setWidth(width * initial);
+        stage.setHeight(height * initial);
         stage.centerOnScreen();
     }
 }

@@ -7,11 +7,11 @@
 #exit:hover { -fx-background-color: #7A3428; -fx-text-fill: #F5EBDD; }
 .sidebar { -fx-background-color: #101010; -fx-border-color: transparent #55402D transparent transparent; }
 .brand-panel { -fx-background-color: #151413; -fx-border-color: transparent transparent #44372B transparent; }
-.brand { -fx-font-family: "Arial Black"; -fx-font-size: 34; -fx-font-weight: bold; -fx-text-fill: #D8D1C2; }
-.settings { -fx-background-color: #191817; -fx-background-radius: 0; -fx-border-color: transparent transparent #342C24 transparent; -fx-text-fill: #D8D1C2; -fx-font-size: 13; -fx-graphic-text-gap: 9; -fx-cursor: hand; }
+.brand { -fx-font-family: "Arial Black"; -fx-font-size: 40; -fx-font-weight: bold; -fx-text-fill: #D8D1C2; }
+.settings { -fx-background-color: #191817; -fx-background-radius: 0; -fx-border-color: transparent transparent #342C24 transparent; -fx-text-fill: #D8D1C2; -fx-font-size: 14; -fx-graphic-text-gap: 9; -fx-cursor: hand; }
 .settings:hover { -fx-background-color: #29231D; -fx-text-fill: #F08A24; }
-.server { -fx-background-color: #29231D; -fx-border-color: transparent transparent #C96A1B transparent; -fx-border-width: 0 0 2 0; -fx-padding: 7 15; }
-.server-emblem { -fx-background-color: #141412; -fx-background-radius: 20; -fx-border-color: #76512A; -fx-border-radius: 20; }
+.server { -fx-background-color: #29231D; -fx-border-color: transparent transparent #C96A1B transparent; -fx-border-width: 0 0 2 0; -fx-padding: 9 19; }
+.server-emblem { -fx-background-color: #141412; -fx-background-radius: 24; -fx-border-color: #76512A; -fx-border-radius: 24; }
 .radiation { -fx-fill: #C96A1B; }
 .server-name { -fx-font-size: 16; -fx-font-weight: bold; }
 .online { -fx-text-fill: #A2A581; -fx-font-size: 12; }
@@ -19,17 +19,17 @@
 .hero { -fx-background-color: #171614; }
 .shade { -fx-background-color: linear-gradient(to bottom, rgba(10,10,10,0.42), rgba(10,10,10,0.32) 50%, rgba(10,10,10,0.75)); }
 .topbar { -fx-background-color: #201D1A; -fx-shape: "M0 0 H96 L100 54 H0 Z"; }
-.nav { -fx-background-color: transparent; -fx-background-radius: 0; -fx-text-fill: #BFB7A8; -fx-font-size: 13; -fx-graphic-text-gap: 8; -fx-cursor: hand; }
+.nav { -fx-background-color: transparent; -fx-background-radius: 0; -fx-text-fill: #BFB7A8; -fx-font-size: 14; -fx-graphic-text-gap: 8; -fx-cursor: hand; }
 .nav-icon { -fx-fill: transparent; -fx-stroke: #BFB7A8; -fx-stroke-width: 1.8; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
 .nav:hover { -fx-text-fill: #F08A24; }
 .nav:hover .nav-icon, .settings:hover .nav-icon { -fx-stroke: #F08A24; }
 .player-panel { -fx-background-color: #59351D; -fx-shape: "M0 0 H100 V54 H8 Z"; }
-.player { -fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #F0E6D7; }
-.hero-title { -fx-font-size: 30; -fx-font-weight: bold; -fx-text-fill: #F0E6D7; }
+.player { -fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #F0E6D7; }
+.hero-title { -fx-font-size: 36; -fx-font-weight: bold; -fx-text-fill: #F0E6D7; }
 .hero-line { -fx-background-color: rgba(216,209,194,0.53); }
-.description { -fx-font-size: 13; -fx-text-fill: #E5DED3; }
+.description { -fx-font-size: 14; -fx-text-fill: #E5DED3; }
 .footer { -fx-background-color: transparent; }
-.play { -fx-background-color: #C96A1B; -fx-border-color: #F08A24; -fx-border-width: 1; -fx-text-fill: #191512; -fx-font-size: 18; -fx-font-weight: bold; -fx-background-radius: 0; -fx-border-radius: 0; -fx-background-insets: 0; -fx-cursor: hand; -fx-shape: "M0 0 H86 L94 9 H100 V50 H0 Z"; }
+.play { -fx-background-color: #C96A1B; -fx-border-color: #F08A24; -fx-border-width: 1; -fx-text-fill: #191512; -fx-font-size: 21; -fx-font-weight: bold; -fx-background-radius: 0; -fx-border-radius: 0; -fx-background-insets: 0; -fx-cursor: hand; -fx-shape: "M0 0 H86 L94 9 H100 V50 H0 Z"; }
 .play:hover { -fx-background-color: #F08A24; -fx-border-color: #FFB25B; }
 .play:pressed { -fx-background-color: #A9541D; -fx-text-fill: #F5EBDD; }
 .status { -fx-text-fill: #D8D1C2; -fx-font-size: 12; }
