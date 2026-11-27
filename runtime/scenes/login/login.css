@@ -1,12 +1,12 @@
 /* AVRORA — Zone palette: oxidized orange, warm metal, olive */
 .avrora-auth {
-    -fx-background-color: linear-gradient(to bottom, #26211C, #171614);
+    -fx-background-color: #101010;
     -fx-background-image: none;
     -fx-border-color: #6B4A2A;
     -fx-border-width: 1;
     -fx-font-family: "Segoe UI";
 }
-.auth-frame { -fx-border-color: #3A342E; -fx-border-width: 1; }
+.auth-frame { -fx-border-color: #292724; -fx-border-width: 1; }
 .brand-title {
     -fx-font-family: "Arial Black";
     -fx-font-weight: bold;
@@ -21,7 +21,7 @@
 .exit-button:hover { -fx-background-color: #7A3428; -fx-text-fill: white; }
 #content { -fx-background-color: transparent; }
 #content .text-field, #content .password-field {
-    -fx-background-color: #141312;
+    -fx-background-color: #161616;
     -fx-background-image: none;
     -fx-background-insets: 0;
     -fx-background-radius: 0;
@@ -36,7 +36,7 @@
     -fx-highlight-fill: #A9541D;
     -fx-highlight-text-fill: white;
 }
-#content .text-field:focused, #content .password-field:focused { -fx-border-color: #F08A24; -fx-background-color: #1B1816; }
+#content .text-field:focused, #content .password-field:focused { -fx-border-color: #F08A24; -fx-background-color: #1B1B1B; }
 #autoenter, #savePassword { -fx-background-image: none; -fx-text-fill: #BFB7A8; -fx-font-size: 13px; -fx-label-padding: 0 0 0 7; }
 #autoenter .box, #savePassword .box { -fx-background-color: #141312; -fx-border-color: #6A573F; -fx-border-radius: 0; -fx-background-radius: 0; }
 #autoenter:selected .box, #savePassword:selected .box { -fx-border-color: #F08A24; }
@@ -59,7 +59,7 @@
 #authButton.errorButton { -fx-background-color: #8D3C32; -fx-border-color: #B85A4F; -fx-text-fill: white; }
 #authButton:disabled { -fx-opacity: 1; -fx-cursor: default; }
 .secondary-action {
-    -fx-background-color: #211E1B;
+    -fx-background-color: #191817;
     -fx-background-insets: 0;
     -fx-background-radius: 0;
     -fx-border-color: #F08A24;
@@ -78,3 +78,8 @@
 .preview-message { -fx-text-fill: #D99856; -fx-font-size: 11px; -fx-alignment: center; -fx-text-alignment: center; }
 
 .secondary-action:disabled { -fx-opacity: 0.6; -fx-cursor: default; }
+
+/* Lucide user-round-plus and key-round, adapted to JavaFX SVGPath. */
+.secondary-action { -fx-graphic-text-gap: 8; -fx-content-display: left; }
+.auth-action-icon { -fx-fill: transparent; -fx-stroke: #F08A24; -fx-stroke-width: 2; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
+.secondary-action:hover .auth-action-icon, .secondary-action:pressed .auth-action-icon { -fx-stroke: #191512; }

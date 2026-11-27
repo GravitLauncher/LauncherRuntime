@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.shape.SVGPath?>
+<?import javafx.scene.transform.Scale?>
 
 <AnchorPane id="layout" fx:id="loginPane" prefWidth="440" prefHeight="510"
             styleClass="avrora-auth" stylesheets="@login.css"
@@ -33,9 +36,25 @@
                 minHeight="54" styleClass="unactiveButton" text="%runtime.scenes.login.goAuth"/>
         <HBox alignment="CENTER" spacing="10">
             <Button id="createAccount" text="Регистрация" maxWidth="Infinity" prefWidth="176"
-                    minHeight="36" styleClass="secondary-action" HBox.hgrow="ALWAYS"/>
+                    minHeight="36" styleClass="secondary-action" HBox.hgrow="ALWAYS">
+                <graphic>
+                    <Group>
+                        <SVGPath styleClass="auth-action-icon" content="M2 21a8 8 0 0 1 13.292-6 M10 3a5 5 0 1 0 0 10a5 5 0 1 0 0-10 M19 16v6 M22 19h-6">
+                            <transforms><Scale x="0.70" y="0.70"/></transforms>
+                        </SVGPath>
+                    </Group>
+                </graphic>
+            </Button>
             <Button id="forgotPass" text="Сброс пароля" maxWidth="Infinity" prefWidth="176"
-                    minHeight="36" styleClass="secondary-action" HBox.hgrow="ALWAYS"/>
+                    minHeight="36" styleClass="secondary-action" HBox.hgrow="ALWAYS">
+                <graphic>
+                    <Group>
+                        <SVGPath styleClass="auth-action-icon" content="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z M16.5 7.5h.01">
+                            <transforms><Scale x="0.70" y="0.70"/></transforms>
+                        </SVGPath>
+                    </Group>
+                </graphic>
+            </Button>
         </HBox>
     </VBox>
 </AnchorPane>
