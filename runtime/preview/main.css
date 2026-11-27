@@ -11,7 +11,7 @@
 .settings { -fx-background-color: #191817; -fx-background-radius: 0; -fx-border-color: transparent transparent #342C24 transparent; -fx-text-fill: #D8D1C2; -fx-font-size: 14; -fx-graphic-text-gap: 9; -fx-cursor: hand; }
 .settings:hover { -fx-background-color: #29231D; -fx-text-fill: #F08A24; }
 .server { -fx-background-color: #29231D; -fx-border-color: transparent transparent #C96A1B transparent; -fx-border-width: 0 0 2 0; -fx-padding: 9 19; }
-.server-emblem { -fx-background-color: #141412; -fx-background-radius: 24; -fx-border-color: #76512A; -fx-border-radius: 24; }
+.server-emblem { -fx-background-color: #141412; -fx-background-radius: 2; -fx-border-color: #76512A; -fx-border-radius: 2; }
 .radiation { -fx-fill: transparent; -fx-stroke: #C96A1B; -fx-stroke-width: 1.8; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
 .server-name { -fx-font-size: 16; -fx-font-weight: bold; }
 .online { -fx-text-fill: #A2A581; -fx-font-size: 12; }

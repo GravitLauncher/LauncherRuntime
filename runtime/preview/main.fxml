@@ -3,6 +3,8 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.Group?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.shape.SVGPath?>
 <?import javafx.scene.transform.Scale?>
 <AnchorPane prefWidth="1100" prefHeight="700" styleClass="main-root" stylesheets="@main.css"
@@ -21,7 +23,9 @@
         </StackPane>
         <HBox alignment="CENTER_LEFT" spacing="13" minHeight="66" styleClass="server">
             <StackPane minWidth="43" minHeight="43" maxWidth="43" maxHeight="43" styleClass="server-emblem">
-                <Group><SVGPath content="M12 12h.01 M14 15.4641a4 4 0 0 1-4 0L7.52786 19.74597 A 1 1 0 0 0 7.99303 21.16211 10 10 0 0 0 16.00697 21.16211 1 1 0 0 0 16.47214 19.74597z M16 12a4 4 0 0 0-2-3.464l2.472-4.282a1 1 0 0 1 1.46-.305 10 10 0 0 1 4.006 6.94A1 1 0 0 1 21 12z M8 12a4 4 0 0 1 2-3.464L7.528 4.254a1 1 0 0 0-1.46-.305 10 10 0 0 0-4.006 6.94A1 1 0 0 0 3 12z" styleClass="radiation"><transforms><Scale x="1.15" y="1.15"/></transforms></SVGPath></Group>
+                <ImageView fitWidth="41" fitHeight="41" preserveRatio="true" smooth="true" mouseTransparent="true">
+                    <image><Image url="@../images/avrora/stalwar-icon.jpg"/></image>
+                </ImageView>
             </StackPane>
             <VBox alignment="CENTER_LEFT" spacing="3" HBox.hgrow="ALWAYS">
                 <Label text="STALWAR" styleClass="server-name"/>
