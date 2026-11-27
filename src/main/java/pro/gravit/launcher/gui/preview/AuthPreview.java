@@ -48,6 +48,8 @@ public final class AuthPreview extends Application {
         stage.initStyle(StageStyle.UNDECORATED);
         stage.setResizable(false);
         stage.setTitle("AVRORA");
+        Image launcherIcon = new Image(runtime.resolve("favicon.png").toUri().toString());
+        if (!launcherIcon.isError()) stage.getIcons().setAll(launcherIcon);
         showAuth();
         stage.show();
     }

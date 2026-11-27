@@ -39,17 +39,17 @@
         <Pane id="photo" mouseTransparent="true"/>
         <Pane id="shade" styleClass="shade" mouseTransparent="true"/>
         <AnchorPane>
-            <HBox alignment="CENTER_LEFT" spacing="26" prefHeight="54" styleClass="topbar"
-                  AnchorPane.topAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="268">
+            <HBox alignment="CENTER_LEFT" spacing="18" prefHeight="54" styleClass="topbar"
+                  AnchorPane.topAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="215">
                 <padding><Insets left="26" right="28"/></padding>
                 <Button id="support" text="Поддержка" styleClass="nav"><graphic><Group><SVGPath content="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z M21 16v2a4 4 0 0 1-4 4h-5" styleClass="nav-icon"><transforms><Scale x="0.76" y="0.76"/></transforms></SVGPath></Group></graphic></Button>
                 <Button id="profile" text="Профиль" styleClass="nav"><graphic><Group><SVGPath content="M7 8a5 5 0 1 0 10 0a5 5 0 1 0-10 0 M20 21a8 8 0 0 0-16 0" styleClass="nav-icon"><transforms><Scale x="0.76" y="0.76"/></transforms></SVGPath></Group></graphic></Button>
+                <Button id="settings" text="Настройки" accessibleText="Настройки" styleClass="nav"><graphic><Group><SVGPath content="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915 M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0" styleClass="nav-icon"><transforms><Scale x="0.76" y="0.76"/></transforms></SVGPath></Group></graphic><tooltip><Tooltip text="Настройки"/></tooltip></Button>
             </HBox>
-            <HBox alignment="CENTER_RIGHT" spacing="10" prefWidth="293" prefHeight="54" styleClass="player-panel"
+            <HBox alignment="CENTER_RIGHT" spacing="10" prefWidth="240" prefHeight="54" styleClass="player-panel"
                   AnchorPane.topAnchor="0" AnchorPane.rightAnchor="0">
                 <padding><Insets left="35" right="15"/></padding>
                 <Label id="nickname" text="" maxWidth="175" styleClass="player"/>
-                <Button id="settings" text="" accessibleText="Настройки" styleClass="nav,account-action"><graphic><Group><SVGPath content="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915 M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0" styleClass="nav-icon"><transforms><Scale x="0.85" y="0.85"/></transforms></SVGPath></Group></graphic><tooltip><Tooltip text="Настройки"/></tooltip></Button>
                 <Button id="logout" text="" accessibleText="Выйти из аккаунта" styleClass="nav,account-action"><graphic><Group><SVGPath content="m16 17 5-5-5-5 M21 12H9 M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" styleClass="nav-icon"><transforms><Scale x="0.76" y="0.76"/></transforms></SVGPath></Group></graphic></Button>
             </HBox>
             <VBox spacing="9" AnchorPane.topAnchor="143" AnchorPane.leftAnchor="25" AnchorPane.rightAnchor="25">
