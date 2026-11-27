@@ -38,7 +38,7 @@ public final class AuthPreview extends Application {
         addAccount("Guts", "AvroraTest164");
         stage.initStyle(StageStyle.UNDECORATED);
         stage.setResizable(false);
-        stage.setTitle("AVRORA Project — тестовый режим");
+        stage.setTitle("AVRORA — тестовый режим");
         showAuth(false);
         stage.show();
     }
@@ -84,7 +84,9 @@ public final class AuthPreview extends Application {
         remember.setManaged(!registration);
         Label heading = (Label) root.lookup(".auth-heading");
         Button auth = (Button) root.lookup("#authButton");
-        heading.setText(registration ? "РЕГИСТРАЦИЯ" : "P R O J E C T");
+        heading.setText(registration ? "РЕГИСТРАЦИЯ" : "");
+        heading.setVisible(registration);
+        heading.setManaged(registration);
         auth.setText(registration ? "Создать аккаунт" : "Авторизация");
         PasswordField confirm = new PasswordField();
         confirm.setPromptText("Повторите пароль");

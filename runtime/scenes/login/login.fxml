@@ -20,7 +20,7 @@
     <VBox alignment="CENTER" spacing="0" mouseTransparent="true"
           AnchorPane.topAnchor="42" AnchorPane.leftAnchor="25" AnchorPane.rightAnchor="25">
         <Label text="AVRORA" styleClass="brand-title"/>
-        <Label text="P R O J E C T" styleClass="brand-subtitle,auth-heading"/>
+        <Label text="" styleClass="brand-subtitle,auth-heading" visible="false" managed="false"/>
         <Pane prefWidth="46" maxWidth="46" prefHeight="2" maxHeight="2" styleClass="auth-accent"/>
     </VBox>
     <VBox alignment="CENTER" spacing="12" AnchorPane.topAnchor="150"
