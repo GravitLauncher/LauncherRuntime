@@ -14,6 +14,9 @@ import java.util.function.Consumer;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
+import javafx.stage.DirectoryChooser;
+import java.io.File;
+import pro.gravit.launcher.gui.core.config.DownloadDirectory;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.paint.Color;
@@ -34,6 +37,7 @@ public final class AuthPreview extends Application {
     private String rememberedName = "";
     private double mainScale = 1.0;
     private double photoShade = 1.0;
+    private Path downloadDirectory = DownloadDirectory.load();
     private record Account(String nickname, byte[] salt, byte[] hash) {}
 
     @Override public void start(Stage stage) throws Exception {
@@ -168,37 +172,70 @@ public final class AuthPreview extends Application {
 
     private void wireSettings(Parent root) {
         StackPane overlay = (StackPane) root.lookup("#settingsOverlay");
-        Slider scale = (Slider) root.lookup("#scaleSlider");
+        TextField path = (TextField) root.lookup("#downloadPath");
+        Label error = (Label) root.lookup("#downloadError");
         Slider shade = (Slider) root.lookup("#shadeSlider");
-        Label scaleValue = (Label) root.lookup("#scaleValue");
         Label shadeValue = (Label) root.lookup("#shadeValue");
         Node photoShadeNode = root.lookup("#shade");
         photoShadeNode.setOpacity(photoShade);
-        scale.valueProperty().addListener((o, a, b) -> scaleValue.setText(Math.round(b.doubleValue()) + "%"));
         shade.valueProperty().addListener((o, a, b) -> shadeValue.setText(Math.round(b.doubleValue()) + "%"));
+        path.textProperty().addListener((o, a, b) -> error.setText(""));
         Runnable close = () -> {
             overlay.setVisible(false);
             overlay.setManaged(false);
         };
         ((Button) root.lookup("#settings")).setOnAction(e -> {
-            scale.setValue(mainScale * 100);
+            path.setText(downloadDirectory.toString());
+            error.setText("");
             shade.setValue(photoShade * 100);
-            scaleValue.setText(Math.round(scale.getValue()) + "%");
             shadeValue.setText(Math.round(shade.getValue()) + "%");
             overlay.setManaged(true);
             overlay.setVisible(true);
             ((Button) root.lookup("#closeSettings")).requestFocus();
         });
+        ((Button) root.lookup("#browseDownloads")).setOnAction(e -> {
+            DirectoryChooser chooser = new DirectoryChooser();
+            chooser.setTitle("Выберите папку загрузки AVRORA");
+            Path initial;
+            try { initial = Path.of(path.getText().strip()).toAbsolutePath().normalize(); }
+            catch (RuntimeException ex) { initial = downloadDirectory; }
+            while (initial != null && !Files.isDirectory(initial)) initial = initial.getParent();
+            if (initial != null) chooser.setInitialDirectory(initial.toFile());
+            File selected = chooser.showDialog(stage);
+            if (selected != null) path.setText(selected.toPath().toAbsolutePath().normalize().toString());
+        });
         ((Button) root.lookup("#closeSettings")).setOnAction(e -> close.run());
         ((Button) root.lookup("#resetSettings")).setOnAction(e -> {
-            scale.setValue(100);
+            path.setText(DownloadDirectory.defaultPath().toString());
             shade.setValue(100);
         });
         ((Button) root.lookup("#applySettings")).setOnAction(e -> {
-            photoShade = shade.getValue() / 100;
-            photoShadeNode.setOpacity(photoShade);
-            resizeMain(scale.getValue() / 100, stage.getX(), stage.getY(), 1100, 700);
-            close.run();
+            try {
+                if (path.getText().isBlank()) {
+                    error.setText("Укажите папку загрузки."); return;
+                }
+                Path selected = Path.of(path.getText().strip());
+                if (!selected.isAbsolute()) {
+                    error.setText("Укажите полный путь к папке."); return;
+                }
+                selected = selected.normalize();
+                if (selected.getParent() == null) {
+                    error.setText("Выберите отдельную папку, а не весь диск."); return;
+                }
+                Files.createDirectories(selected);
+                if (!Files.isDirectory(selected) || !Files.isWritable(selected)) {
+                    error.setText("Нет доступа на запись. Выберите другую папку."); return;
+                }
+                DownloadDirectory.save(selected);
+                downloadDirectory = selected;
+                photoShade = shade.getValue() / 100;
+                photoShadeNode.setOpacity(photoShade);
+                close.run();
+            } catch (InvalidPathException ex) {
+                error.setText("Некорректный путь к папке.");
+            } catch (IOException | SecurityException ex) {
+                error.setText("Не удалось создать папку или сохранить настройки. Проверьте права доступа.");
+            }
         });
     }
 

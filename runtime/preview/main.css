@@ -69,3 +69,11 @@
 .settings-secondary { -fx-background-color: #24211E; -fx-text-fill: #D8D1C2; }
 .settings-primary { -fx-background-color: #C96A1B; -fx-text-fill: #191512; -fx-font-weight: bold; }
 .settings-secondary:hover, .settings-primary:hover { -fx-background-color: #F08A24; -fx-text-fill: #191512; }
+
+.settings-card .settings-field-title { -fx-font-size: 15; -fx-font-weight: bold; }
+.settings-card .settings-path { -fx-background-color: #101010; -fx-background-radius: 0; -fx-background-insets: 0; -fx-border-color: #5A4736; -fx-text-fill: #D8D1C2; -fx-prompt-text-fill: #9B9284; -fx-font-size: 13; -fx-padding: 10 11; }
+.settings-card .settings-path:focused { -fx-border-color: #F08A24; }
+.settings-card .settings-hint { -fx-font-size: 12; -fx-text-fill: #9B9284; }
+.settings-card .settings-error { -fx-font-size: 12; -fx-text-fill: #E8A15C; }
+.settings-card #browseDownloads { -fx-graphic-text-gap: 7; }
+.settings-card #browseDownloads:hover .nav-icon { -fx-stroke: #191512; }

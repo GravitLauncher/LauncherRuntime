@@ -33,7 +33,8 @@ public class RuntimeSettings extends UserSettings {
     public static RuntimeSettings getDefault(GuiModuleConfig config) {
         RuntimeSettings runtimeSettings = new RuntimeSettings();
         runtimeSettings.autoAuth = false;
-        runtimeSettings.updatesDir = DirBridge.defaultUpdatesDir;
+        runtimeSettings.updatesDir = DownloadDirectory.load();
+        runtimeSettings.updatesDirPath = runtimeSettings.updatesDir.toString();
         runtimeSettings.locale = config.locale == null
                 ? LAUNCHER_LOCALE.RUSSIAN
                 : LAUNCHER_LOCALE.valueOf(config.locale);
@@ -42,7 +43,8 @@ public class RuntimeSettings extends UserSettings {
     }
 
     public void apply() {
-        if (updatesDirPath != null) updatesDir = Paths.get(updatesDirPath);
+        if (updatesDirPath != null && !updatesDirPath.isBlank()) updatesDir = Paths.get(updatesDirPath);
+        else updatesDir = DownloadDirectory.load();
     }
 
     public enum LAUNCHER_LOCALE {

@@ -72,15 +72,22 @@
     </StackPane>
     <StackPane id="settingsOverlay" visible="false" managed="false" styleClass="settings-overlay"
                AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
-        <VBox spacing="18" maxWidth="460" maxHeight="350" styleClass="settings-card">
+        <VBox spacing="18" maxWidth="560" maxHeight="390" styleClass="settings-card">
             <HBox alignment="CENTER_LEFT" spacing="10">
                 <Label text="НАСТРОЙКИ" styleClass="settings-title"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Button id="closeSettings" text="" accessibleText="Закрыть настройки" styleClass="nav"><graphic><Group><SVGPath content="M18 6 6 18 M6 6l12 12" styleClass="nav-icon"><transforms><Scale x="0.76" y="0.76"/></transforms></SVGPath></Group></graphic></Button>
             </HBox>
             <Separator/>
-            <HBox alignment="CENTER_LEFT"><Label text="Масштаб интерфейса"/><Region HBox.hgrow="ALWAYS"/><Label id="scaleValue" text="100%" styleClass="settings-value"/></HBox>
-            <Slider id="scaleSlider" min="65" max="150" value="100" blockIncrement="5"/>
+            <Label text="Папка загрузки игровых файлов" styleClass="settings-field-title"/>
+            <HBox alignment="CENTER_LEFT" spacing="8">
+                <TextField id="downloadPath" promptText="Путь к папке" HBox.hgrow="ALWAYS" styleClass="settings-path"/>
+                <Button id="browseDownloads" text="Обзор" styleClass="settings-secondary">
+                    <graphic><Group><SVGPath content="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" styleClass="nav-icon"><transforms><Scale x="0.76" y="0.76"/></transforms></SVGPath></Group></graphic>
+                </Button>
+            </HBox>
+            <Label text="По умолчанию: C:\AVRORA" styleClass="settings-hint"/>
+            <Label id="downloadError" text="" wrapText="true" minHeight="24" styleClass="settings-error"/>
             <HBox alignment="CENTER_LEFT"><Label text="Затемнение фотографии"/><Region HBox.hgrow="ALWAYS"/><Label id="shadeValue" text="100%" styleClass="settings-value"/></HBox>
             <Slider id="shadeSlider" min="0" max="100" value="100" blockIncrement="5"/>
             <Region VBox.vgrow="ALWAYS"/>
