@@ -1,52 +1,78 @@
-/* AVRORA Project — compact, photo-free authorization scene */
+/* AVRORA — industrial, compact authorization */
 .avrora-auth {
-    -fx-background-color: linear-gradient(to bottom right, #20201e, #141414 55%);
+    -fx-background-color: linear-gradient(to bottom, #262626, #191919);
     -fx-background-image: none;
-    -fx-border-color: #514638;
+    -fx-border-color: #9a733b;
     -fx-border-width: 1;
     -fx-font-family: "Segoe UI";
 }
-.radiation-logo { -fx-fill: #e9a332; }
-.brand-title { -fx-font-family: "Arial"; -fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: #e5e3df; }
-.brand-subtitle { -fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #e9a332; }
-.auth-heading { -fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: #e5e3df; }
-.auth-divider { -fx-background-color: #383531; }
-.auth-accent { -fx-background-color: #e9a332; }
-.window-button { -fx-background-color: transparent; -fx-background-radius: 0; -fx-text-fill: #a6a6a6; -fx-font-size: 19px; -fx-padding: 2 7; -fx-cursor: hand; }
-.window-button:hover { -fx-background-color: #34312c; -fx-text-fill: white; }
-.exit-button:hover { -fx-background-color: #923d32; }
+.auth-frame { -fx-border-color: #453b2f; -fx-border-width: 1; }
+.brand-title {
+    -fx-font-family: "Arial Black";
+    -fx-font-weight: bold;
+    -fx-font-size: 58px;
+    -fx-text-fill: linear-gradient(to bottom, #f3bd67, #d68e2b);
+    -fx-padding: 0;
+}
+.brand-subtitle { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #a7a097; -fx-padding: 0 0 9 0; }
+.auth-accent { -fx-background-color: #d99a42; }
+.window-button { -fx-background-color: transparent; -fx-background-radius: 0; -fx-text-fill: #c4a676; -fx-font-size: 19px; -fx-padding: 0 7; -fx-cursor: hand; }
+.window-button:hover { -fx-background-color: #423729; -fx-text-fill: #ffe1af; }
+.exit-button:hover { -fx-background-color: #7d3b31; -fx-text-fill: white; }
 #content { -fx-background-color: transparent; }
 #content .text-field, #content .password-field {
-    -fx-background-color: #1b1b1b;
+    -fx-background-color: #171717;
     -fx-background-image: none;
-    -fx-background-radius: 2;
-    -fx-border-color: #48443e;
-    -fx-border-radius: 2;
-    -fx-text-fill: #e5e3df;
-    -fx-prompt-text-fill: #85837e;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-color: #755c39;
+    -fx-border-radius: 0;
+    -fx-border-width: 1;
+    -fx-text-fill: #e6e2dc;
+    -fx-prompt-text-fill: #a29c94;
     -fx-font-size: 15px;
+    -fx-alignment: center;
     -fx-padding: 0 12;
     -fx-highlight-fill: #8e632b;
     -fx-highlight-text-fill: white;
 }
-#content .text-field:focused, #content .password-field:focused { -fx-border-color: #e9a332; }
-#autoenter, #savePassword { -fx-background-image: none; -fx-text-fill: #c4c0b9; -fx-font-size: 13px; -fx-label-padding: 0 0 0 7; }
-#autoenter .box, #savePassword .box { -fx-background-color: #191919; -fx-border-color: #77736a; -fx-border-radius: 2; -fx-background-radius: 2; }
+#content .text-field:focused, #content .password-field:focused { -fx-border-color: #efb75b; -fx-background-color: #1d1b18; }
+#autoenter, #savePassword { -fx-background-image: none; -fx-text-fill: #c8c3bc; -fx-font-size: 13px; -fx-label-padding: 0 0 0 7; }
+#autoenter .box, #savePassword .box { -fx-background-color: #171717; -fx-border-color: #94703b; -fx-border-radius: 0; -fx-background-radius: 0; }
 #autoenter:selected .box, #savePassword:selected .box { -fx-border-color: #e9a332; }
 #autoenter:selected .mark, #savePassword:selected .mark { -fx-background-color: #e9a332; }
-#authList { -fx-background-color: #222; -fx-background-radius: 2; -fx-border-color: #48443e; }
+#authList { -fx-background-color: #222; -fx-background-radius: 0; -fx-border-color: #67553b; }
 #authList .list-cell { -fx-text-fill: #ddd; }
 #authList .combo-box-popup .list-view { -fx-background-color: #242424; }
 #authList .combo-box-popup .list-cell { -fx-background-color: #242424; -fx-text-fill: #ddd; }
 #authList .combo-box-popup .list-cell:hover { -fx-background-color: #51402b; }
-#authButton { -fx-font-family: "Arial"; -fx-font-size: 19px; -fx-font-weight: bold; -fx-background-radius: 0; -fx-text-fill: #151515; -fx-cursor: hand; }
-#authButton.activeButton { -fx-background-color: #e9a332; }
+#authButton {
+    -fx-font-family: "Segoe UI"; -fx-font-size: 17px; -fx-font-weight: bold;
+    -fx-background-radius: 0; -fx-background-insets: 0;
+    -fx-border-radius: 0; -fx-border-width: 1; -fx-cursor: hand;
+    -fx-shape: "M0 0 H94 L100 6 V50 H0 Z";
+}
+#authButton.activeButton { -fx-background-color: #e9a332; -fx-border-color: #f0bc65; -fx-text-fill: #1b1712; }
 #authButton.activeButton:hover { -fx-background-color: #ffba49; }
 #authButton.activeButton:pressed { -fx-background-color: #ba802a; }
-#authButton.unactiveButton { -fx-background-color: #9c7439; -fx-text-fill: #25211b; }
-#authButton.errorButton { -fx-background-color: #a94c3e; -fx-text-fill: white; }
-#createAccount, #forgotPass { -fx-fill: #aaa59d; -fx-font-size: 10px; -fx-cursor: hand; }
-#createAccount:hover, #forgotPass:hover { -fx-fill: #e9a332; }
-
-.preview-message { -fx-text-fill: #e7a46d; -fx-font-size: 12px; }
-#authButton:disabled { -fx-opacity: 0.8; }
+#authButton.unactiveButton { -fx-background-color: #30291f; -fx-border-color: #755b37; -fx-text-fill: #9d8b73; }
+#authButton.errorButton { -fx-background-color: #a94c3e; -fx-border-color: #c36b59; -fx-text-fill: white; }
+#authButton:disabled { -fx-opacity: 1; -fx-cursor: default; }
+.secondary-action {
+    -fx-background-color: #24211e;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-color: #81643d;
+    -fx-border-radius: 0;
+    -fx-border-width: 1;
+    -fx-text-fill: #d6c3a9;
+    -fx-font-size: 12px;
+    -fx-padding: 6 8;
+    -fx-cursor: hand;
+    -fx-alignment: center;
+}
+#createAccount { -fx-shape: "M0 0 H100 V24 L90 34 H0 Z"; }
+#forgotPass { -fx-shape: "M0 0 H100 V34 H10 L0 24 Z"; }
+.secondary-action:hover { -fx-background-color: #3b2e20; -fx-border-color: #e9a332; -fx-text-fill: #ffd28b; }
+.secondary-action:pressed { -fx-background-color: #4a3521; }
+.preview-message { -fx-text-fill: #e7a46d; -fx-font-size: 11px; -fx-alignment: center; -fx-text-alignment: center; }

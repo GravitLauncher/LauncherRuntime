@@ -7,7 +7,6 @@ import javafx.scene.control.*;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
-import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.geometry.Insets;
@@ -85,25 +84,26 @@ public final class AuthPreview extends Application {
         remember.setManaged(!registration);
         Label heading = (Label) root.lookup(".auth-heading");
         Button auth = (Button) root.lookup("#authButton");
-        heading.setText(registration ? "РЕГИСТРАЦИЯ" : "АВТОРИЗАЦИЯ");
-        auth.setText(registration ? "СОЗДАТЬ АККАУНТ" : "ВОЙТИ");
+        heading.setText(registration ? "РЕГИСТРАЦИЯ" : "P R O J E C T");
+        auth.setText(registration ? "Создать аккаунт" : "Авторизация");
         PasswordField confirm = new PasswordField();
         confirm.setPromptText("Повторите пароль");
         confirm.setPrefHeight(46);
+        confirm.setAlignment(Pos.CENTER);
         if (registration) ((VBox) method).getChildren().add(confirm);
 
         Label message = new Label();
         message.getStyleClass().add("preview-message");
         message.setWrapText(true);
-        message.setMaxWidth(396);
+        message.setMaxWidth(362);
         message.setMinHeight(26);
         ((VBox) content.getParent()).getChildren().add(message);
-        Text registerLink = (Text) root.lookup("#createAccount");
-        Text forgot = (Text) root.lookup("#forgotPass");
-        registerLink.setText(registration ? "Уже есть аккаунт? Войти" : "Регистрация");
-        forgot.setText("Тестовый режим");
-        forgot.setMouseTransparent(true);
-        registerLink.setOnMouseClicked(e -> navigateAuth(!registration));
+        Button registerLink = (Button) root.lookup("#createAccount");
+        Button forgot = (Button) root.lookup("#forgotPass");
+        registerLink.setText(registration ? "Назад ко входу" : "Регистрация");
+        forgot.setText("Сброс пароля");
+        forgot.setOnAction(e -> message.setText("Сброс пароля будет доступен после подключения сервера."));
+        registerLink.setOnAction(e -> navigateAuth(!registration));
         Runnable update = () -> {
             boolean ready = !login.getText().isBlank() && !password.getText().isEmpty()
                     && (!registration || !confirm.getText().isEmpty());
@@ -151,7 +151,7 @@ public final class AuthPreview extends Application {
         root.lookup("#settings").setVisible(false);
         wireWindow(root);
         update.run();
-        install(root, 460, registration ? 470 : 420);
+        install(root, 440, registration ? 500 : 460);
     }
 
     private void navigateAuth(boolean register) {

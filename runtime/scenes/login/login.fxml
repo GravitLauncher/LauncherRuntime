@@ -1,44 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.shape.SVGPath?>
-<?import javafx.scene.text.Text?>
 
-<AnchorPane id="layout" fx:id="loginPane" prefWidth="460" prefHeight="420"
+<AnchorPane id="layout" fx:id="loginPane" prefWidth="440" prefHeight="510"
             styleClass="avrora-auth" stylesheets="@login.css"
             xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
-    <VBox spacing="12" AnchorPane.topAnchor="82" AnchorPane.leftAnchor="32" AnchorPane.rightAnchor="32">
-        <Label text="АВТОРИЗАЦИЯ" styleClass="auth-heading"/>
-        <StackPane alignment="CENTER_LEFT" prefHeight="3" maxHeight="3" styleClass="auth-divider">
-            <Pane prefWidth="52" maxWidth="52" styleClass="auth-accent"/>
-        </StackPane>
-        <ComboBox id="authList" maxWidth="Infinity" prefHeight="34"/>
-        <StackPane id="content"/>
-        <CheckBox id="autoenter" text="%runtime.scenes.login.autoenter"/>
-        <CheckBox id="savePassword" text="%runtime.scenes.login.savePassword" visible="false" managed="false"/>
-        <Button id="authButton" defaultButton="true" maxWidth="Infinity" prefHeight="48"
-                styleClass="unactiveButton" text="%runtime.scenes.login.goAuth"/>
-    </VBox>
-    <AnchorPane id="header" pickOnBounds="false" AnchorPane.topAnchor="0" AnchorPane.leftAnchor="0"
-                AnchorPane.rightAnchor="0" AnchorPane.bottomAnchor="0">
-        <HBox alignment="CENTER_LEFT" spacing="12" AnchorPane.leftAnchor="28" AnchorPane.topAnchor="19">
-            <SVGPath styleClass="radiation-logo" content="M 20 20 m -4 0 a 4 4 0 1 0 8 0 a 4 4 0 1 0 -8 0 M 17 13 L 10 1 A 22 22 0 0 1 30 1 L 23 13 A 8 8 0 0 0 17 13 Z M 27 21 L 41 21 A 22 22 0 0 1 31 39 L 24 27 A 8 8 0 0 0 27 21 Z M 13 21 L -1 21 A 22 22 0 0 0 9 39 L 16 27 A 8 8 0 0 1 13 21 Z"/>
-            <VBox spacing="0">
-                <Label text="AVRORA" styleClass="brand-title"/>
-                <Label text="P R O J E C T" styleClass="brand-subtitle"/>
-            </VBox>
-        </HBox>
-        <HBox id="controls" alignment="CENTER_RIGHT" spacing="3" AnchorPane.rightAnchor="12" AnchorPane.topAnchor="12">
+    <Pane styleClass="auth-frame" mouseTransparent="true"
+          AnchorPane.topAnchor="5" AnchorPane.bottomAnchor="5"
+          AnchorPane.leftAnchor="5" AnchorPane.rightAnchor="5"/>
+    <AnchorPane id="header" prefHeight="38" pickOnBounds="false"
+                AnchorPane.topAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
+        <HBox id="controls" alignment="CENTER_RIGHT" spacing="2"
+              AnchorPane.rightAnchor="10" AnchorPane.topAnchor="7">
             <Button id="settings" styleClass="window-button" text="⚙" accessibleText="Настройки"/>
             <Button id="minimize" styleClass="window-button" text="−" accessibleText="Свернуть"/>
             <Button id="exit" styleClass="window-button,exit-button" text="×" accessibleText="Закрыть"/>
         </HBox>
-        <Pane styleClass="auth-divider" prefHeight="1" mouseTransparent="true"
-              AnchorPane.topAnchor="72" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0"/>
-        <HBox alignment="CENTER" spacing="18" AnchorPane.bottomAnchor="13" AnchorPane.leftAnchor="20" AnchorPane.rightAnchor="20">
-            <Text id="createAccount" text="%runtime.scenes.login.createAccount"/>
-            <Text id="forgotPass" text="%runtime.scenes.login.forgotPass"/>
-        </HBox>
     </AnchorPane>
+    <VBox alignment="CENTER" spacing="0" mouseTransparent="true"
+          AnchorPane.topAnchor="42" AnchorPane.leftAnchor="25" AnchorPane.rightAnchor="25">
+        <Label text="AVRORA" styleClass="brand-title"/>
+        <Label text="P R O J E C T" styleClass="brand-subtitle,auth-heading"/>
+        <Pane prefWidth="46" maxWidth="46" prefHeight="2" maxHeight="2" styleClass="auth-accent"/>
+    </VBox>
+    <VBox alignment="CENTER" spacing="12" AnchorPane.topAnchor="150"
+          AnchorPane.leftAnchor="39" AnchorPane.rightAnchor="39">
+        <ComboBox id="authList" maxWidth="Infinity" prefHeight="34"/>
+        <StackPane id="content" maxWidth="Infinity"/>
+        <CheckBox id="autoenter" text="%runtime.scenes.login.autoenter" minHeight="22"/>
+        <CheckBox id="savePassword" text="%runtime.scenes.login.savePassword" visible="false" managed="false"/>
+        <Button id="authButton" defaultButton="true" maxWidth="Infinity" prefHeight="54"
+                minHeight="54" styleClass="unactiveButton" text="%runtime.scenes.login.goAuth"/>
+        <HBox alignment="CENTER" spacing="10">
+            <Button id="createAccount" text="Регистрация" maxWidth="Infinity" prefWidth="176"
+                    minHeight="36" styleClass="secondary-action" HBox.hgrow="ALWAYS"/>
+            <Button id="forgotPass" text="Сброс пароля" maxWidth="Infinity" prefWidth="176"
+                    minHeight="36" styleClass="secondary-action" HBox.hgrow="ALWAYS"/>
+        </HBox>
+    </VBox>
 </AnchorPane>

@@ -7,7 +7,6 @@ import javafx.scene.control.ButtonBase;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.layout.Pane;
-import javafx.scene.text.Text;
 import javafx.util.Duration;
 import javafx.util.StringConverter;
 import pro.gravit.launcher.base.events.request.GetAvailabilityAuthRequestEvent;
@@ -85,13 +84,15 @@ public class LoginScene extends FxScene {
 
         content = LookupHelper.lookup(layout, "#content");
         if (application.guiModuleConfig.createAccountURL != null) {
-            LookupHelper.<Text>lookup(header, "#createAccount")
-                        .setOnMouseClicked((e) -> application.openURL(application.guiModuleConfig.createAccountURL));
+            LookupHelper.<ButtonBase>lookup(layout, "#createAccount")
+                        .setOnAction((e) -> application.openURL(application.guiModuleConfig.createAccountURL));
         }
         if (application.guiModuleConfig.forgotPassURL != null) {
-            LookupHelper.<Text>lookup(header, "#forgotPass")
-                        .setOnMouseClicked((e) -> application.openURL(application.guiModuleConfig.forgotPassURL));
+            LookupHelper.<ButtonBase>lookup(layout, "#forgotPass")
+                        .setOnAction((e) -> application.openURL(application.guiModuleConfig.forgotPassURL));
         }
+        LookupHelper.<ButtonBase>lookup(layout, "#createAccount").setDisable(application.guiModuleConfig.createAccountURL == null);
+        LookupHelper.<ButtonBase>lookup(layout, "#forgotPass").setDisable(application.guiModuleConfig.forgotPassURL == null);
         authList = LookupHelper.lookup(layout, "#authList");
         authList.setConverter(new AuthAvailabilityStringConverter());
         authList.setOnAction((e) -> changeAuthAvailability(authList.getSelectionModel().getSelectedItem()));
