@@ -50,6 +50,6 @@ tasks.register<JavaExec>("previewAuth") {
     group = "application"
     description = "Open the AVRORA authorization screen in offline preview mode"
     classpath = sourceSets["main"].runtimeClasspath
-    mainClass.set("pro.gravit.launcher.gui.preview.AuthPreview")
+    mainClass.set("pro.gravit.launcher.gui.preview.PreviewLauncher")
     workingDir = project.projectDir
 }
