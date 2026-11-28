@@ -2,6 +2,8 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.Group?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.shape.SVGPath?>
 <?import javafx.scene.transform.Scale?>
 
@@ -22,7 +24,11 @@
     </AnchorPane>
     <VBox alignment="CENTER" spacing="0" mouseTransparent="true"
           AnchorPane.topAnchor="42" AnchorPane.leftAnchor="25" AnchorPane.rightAnchor="25">
-        <Label text="AVRORA" styleClass="brand-title"/>
+        <StackPane minHeight="88" prefHeight="88" maxHeight="88">
+            <ImageView fitWidth="284" fitHeight="60" preserveRatio="true" smooth="true" accessibleText="AVRORA">
+                <image><Image url="@../../images/avrora/wordmark.png"/></image>
+            </ImageView>
+        </StackPane>
         <Label text="" styleClass="brand-subtitle,auth-heading" visible="false" managed="false"/>
         <Pane prefWidth="46" maxWidth="46" prefHeight="2" maxHeight="2" styleClass="auth-accent"/>
     </VBox>

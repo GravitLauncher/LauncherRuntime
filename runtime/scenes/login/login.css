@@ -91,3 +91,11 @@
 #authButton { -fx-graphic-text-gap: 10; }
 #authButton.activeButton .auth-login-icon { -fx-stroke: #191512; }
 #authButton.unactiveButton .auth-login-icon { -fx-stroke: #9B9284; }
+
+/* JavaFX 22 centers the prompt separately from the editable text. Suppress the
+ * prompt while focused so the native skin centers the actual empty text and
+ * its caret immediately. The hint returns when the empty field loses focus. */
+#content .text-field:focused, #content .password-field:focused {
+    -fx-alignment: center;
+    -fx-prompt-text-fill: transparent;
+}

@@ -19,7 +19,9 @@
     <VBox prefWidth="285" styleClass="sidebar" spacing="0"
           AnchorPane.topAnchor="46" AnchorPane.leftAnchor="0" AnchorPane.bottomAnchor="0">
         <StackPane prefHeight="122" minHeight="122" styleClass="brand-panel">
-            <Label text="AVRORA" styleClass="brand"/>
+            <ImageView fitWidth="205" fitHeight="46" preserveRatio="true" smooth="true" mouseTransparent="true" accessibleText="AVRORA">
+                <image><Image url="@../images/avrora/wordmark.png"/></image>
+            </ImageView>
         </StackPane>
         <HBox alignment="CENTER_LEFT" spacing="13" minHeight="66" styleClass="server">
             <StackPane minWidth="43" minHeight="43" maxWidth="43" maxHeight="43" styleClass="server-emblem">
