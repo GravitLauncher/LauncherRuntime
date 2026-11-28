@@ -46,30 +46,27 @@ internal sealed class SetupForm : Form
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(30) };
     private static readonly HttpClient MetadataHttp = new() { Timeout = TimeSpan.FromSeconds(15) };
     private readonly ProgressBarSurface progress = new() { Dock = DockStyle.Fill };
-    private readonly Label status = new() { Text = "Подготовка AVRORA…", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter };
+    private readonly Label status = new() { Text = "Подготовка…", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter };
     private readonly CancellationTokenSource cancellation = new();
     private bool busy;
 
     public SetupForm()
     {
-        Text = "AVRORA";
-        Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        ClientSize = new Size(440, 158);
+        Text = "Установка";
+        ShowIcon = false;
+        ClientSize = new Size(440, 86);
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         Font = new Font("Segoe UI", 10);
         BackColor = Color.FromArgb(16, 16, 16);
         ForeColor = Color.FromArgb(216, 209, 194);
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(22, 12, 22, 20), ColumnCount = 1, RowCount = 3 };
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(22, 12, 22, 16), ColumnCount = 1, RowCount = 2 };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 12));
-        var title = new Label { Text = "AVRORA", Font = new Font("Segoe UI", 28, FontStyle.Bold), Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter };
-        layout.Controls.Add(title, 0, 0);
-        layout.Controls.Add(status, 0, 1);
-        layout.Controls.Add(progress, 0, 2);
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 14));
+        layout.Controls.Add(status, 0, 0);
+        layout.Controls.Add(progress, 0, 1);
         Controls.Add(layout);
         Shown += async (_, _) => await InstallAsync();
         FormClosing += (_, e) => {
@@ -129,7 +126,7 @@ internal sealed class SetupForm : Form
             Directory.CreateDirectory(work);
             string staging = Path.Combine(work, "app");
             Directory.CreateDirectory(staging);
-            status.Text = File.Exists(manifest) ? "Проверка AVRORA…" : "Установка AVRORA…";
+            status.Text = File.Exists(manifest) ? "Проверка…" : "Установка…";
             string? javaHome = await Task.Run(() => FindJava(cache), token);
             token.ThrowIfCancellationRequested();
             if (javaHome == null)
@@ -159,7 +156,7 @@ internal sealed class SetupForm : Form
             if (!current)
             {
                 string bundleZip = Path.Combine(work, "launcher.zip");
-                status.Text = File.Exists(manifest) ? "Обновление AVRORA…" : "Установка AVRORA…";
+                status.Text = File.Exists(manifest) ? "Обновление…" : "Установка…";
                 await DownloadAsync(Release + BundleName, bundleZip, bundleHash, 60, 90, token);
                 await Task.Run(() => {
                     ExtractSafe(bundleZip, staging);
@@ -209,7 +206,7 @@ internal sealed class SetupForm : Form
             }
             try { CreateShortcut(target, bootstrap); }
             catch (Exception ex) { Debug.WriteLine("Shortcut: " + ex.Message); }
-            status.Text = "Запуск AVRORA…";
+            status.Text = "Запуск…";
             using (var process = Process.Start(new ProcessStartInfo(javaw, arguments) { WorkingDirectory = target, UseShellExecute = false }))
             {
                 if (process == null) throw new IOException("Не удалось запустить AVRORA.");
