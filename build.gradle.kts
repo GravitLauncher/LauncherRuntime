@@ -54,12 +54,24 @@ tasks.register<JavaExec>("previewAuth") {
     workingDir = project.projectDir
 }
 
-// Windows preview distribution with JavaFX and all runtime dependencies.
+// Standalone offline preview needs only its own classes and JavaFX controls/FXML.
+val previewJar by tasks.registering(Jar::class) {
+    dependsOn(tasks.classes)
+    archiveFileName.set("AVRORA-preview.jar")
+    destinationDirectory.set(layout.buildDirectory.dir("preview-libs"))
+    from(sourceSets["main"].output) {
+        include("pro/gravit/launcher/gui/preview/**")
+        include("pro/gravit/launcher/gui/core/config/DownloadDirectory.class")
+    }
+}
 val stagePreview by tasks.registering(Sync::class) {
-    dependsOn(tasks.jar)
+    dependsOn(previewJar)
     into(layout.buildDirectory.dir("avrora-preview"))
-    from(tasks.jar) { into("lib") }
-    from(configurations.runtimeClasspath) { into("lib") }
+    from(previewJar) { into("lib") }
+    from(configurations.runtimeClasspath) {
+        include("javafx-base-*.jar", "javafx-graphics-*.jar", "javafx-controls-*.jar", "javafx-fxml-*.jar")
+        into("lib")
+    }
     from("runtime") { into("runtime") }
 }
 tasks.register<Zip>("packagePreview") {

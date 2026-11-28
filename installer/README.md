@@ -1,14 +1,4 @@
-# AVRORA Setup (Windows x64)
-This is a C# WinForms web installer for the current offline UI preview. It is not a production Gravit launcher distribution. No server login or game download has been connected yet.
+# AVRORA lightweight Windows installer (x64)
+The C# WinForms executable uses the Windows .NET Framework 4.8 (included on Windows 11 and modern Windows 10). No bundled .NET runtime. Build with the .NET SDK and Java 25 using installer/Build-Release.ps1. GitHub Actions publishes the EXE, preview ZIP and SHA-256 to preview-installer-v2.
 
-Build on Windows with Java 25 and .NET 8 SDK:
-```powershell
-powershell -ExecutionPolicy Bypass -File installer/Build-Release.ps1
-```
-
-Upload the three output files to a public GitHub Release tagged `preview-installer-v1`:
-- `build/distribution/AVRORA-launcher-win-x64.zip`
-- `build/distribution/AVRORA-launcher-win-x64.zip.sha256`
-- `build/distribution/setup/AVRORA-Setup.exe`
-
-The installer downloads the current Temurin 25 JDK ZIP (official Adoptium API), verifies SHA-256 for both downloads, unpacks locally under C:\AVRORA\Launcher (or chosen empty folder), optionally creates a desktop shortcut, and launches using its bundled Java. It does not modify global JAVA_HOME or PATH, overwrite existing game files, or require .NET on the player's PC. If C: access is denied choose a writable directory. No elevation is requested. The game directory remains independently configurable. SHA-256 files protect against accidental corruption; a production release should also use code signing and a signed manifest. The STALWAR background must be present in runtime/images/avrora/background.jpg at build time if desired (not currently in Git). This setup is unsigned and has not been tested on Windows.
+The selected directory contains only AVRORA. Java 25 x64 is detected via JAVA_HOME, PATH, registry, usual vendor directories and the per-user cache. If unavailable, the official Eclipse Temurin JRE 25 is downloaded, checked and installed separately in %LOCALAPPDATA%\AVRORA\runtimes. No system PATH or JAVA_HOME changes or elevation. Repeated installations of the new version check the file manifest and skip a matching package; missing/changed files are restored from the verified ZIP. Existing v1 installations without a manifest are not overwritten. Use a new directory for the first v2 install. Modern Windows 10/11 x64 required; older systems without .NET Framework 4.8 are not supported. The package excludes unused JavaFX Web and Gravit libraries because this is the offline UI preview, not production. Full Gravit runtime build is unchanged. The setup is unsigned. No game files or production backend are connected.
