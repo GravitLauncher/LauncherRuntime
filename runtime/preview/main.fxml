@@ -16,10 +16,6 @@
         <Button id="minimize" text="" styleClass="window" accessibleText="Свернуть"><graphic><Group><SVGPath content="M5 12h14" styleClass="nav-icon"><transforms><Scale x="0.76" y="0.76"/></transforms></SVGPath></Group></graphic></Button>
         <Button id="exit" text="" styleClass="window" accessibleText="Закрыть"><graphic><Group><SVGPath content="M18 6 6 18 M6 6l12 12" styleClass="nav-icon"><transforms><Scale x="0.76" y="0.76"/></transforms></SVGPath></Group></graphic></Button>
     </HBox>
-    <Group mouseTransparent="true" AnchorPane.leftAnchor="16" AnchorPane.topAnchor="13">
-                    <SVGPath content="M0 0 H54 L60 6 H112 M0 20 H28 L34 14 H81" styleClass="zone-trace"/>
-                    <SVGPath content="M119 6 H127 M132 6 H140 M145 6 H153 M89 14 H110" styleClass="zone-trace-faint"/>
-                </Group>
     <VBox prefWidth="285" styleClass="sidebar" spacing="0"
           AnchorPane.topAnchor="46" AnchorPane.leftAnchor="0" AnchorPane.bottomAnchor="0">
         <StackPane prefHeight="122" minHeight="122" styleClass="brand-panel">
@@ -38,29 +34,12 @@
                 <Label text="●  128/256" styleClass="online"/>
             </VBox>
         </HBox>
-        <AnchorPane VBox.vgrow="ALWAYS" minHeight="0" mouseTransparent="true">
-                <Group mouseTransparent="true" AnchorPane.leftAnchor="0" AnchorPane.bottomAnchor="0">
-                    <SVGPath content="M0 6 L17 20 L24 44 L43 55 L52 85 L80 101 L94 126 L121 139 L132 160" styleClass="zone-fracture"/>
-                    <SVGPath content="M24 44 L12 61 L0 68 M43 55 L69 46 L87 53 L104 42 M52 85 L38 107 L44 125 L26 150 L29 172 M80 101 L111 93 L126 101 L147 95 M94 126 L78 146 L81 172 M121 139 L146 145 L164 172" styleClass="zone-fracture-fine"/>
-                    <SVGPath content="M0 6 L17 20 L24 44 L0 68 Z M43 55 L69 46 L87 53 L52 85 Z M80 101 L111 93 L126 101 L94 126 Z" styleClass="zone-glass-shard"/>
-                    <SVGPath content="M7 155 V169 H19 M42 169 H91 L98 162 H117 M126 169 H132" styleClass="zone-trace"/>
-                </Group>
-                <Group mouseTransparent="true" AnchorPane.rightAnchor="13" AnchorPane.topAnchor="13">
-                    <SVGPath content="M0 0 H39 L46 7 H58 V28 M48 28 H58 M48 32 H58" styleClass="zone-trace"/>
-                    <SVGPath content="M0 4 H20 M25 4 H31 M35 4 H39" styleClass="zone-trace-faint"/>
-                </Group>
-            </AnchorPane>
+        <Region VBox.vgrow="ALWAYS"/>
     </VBox>
     <StackPane styleClass="hero" AnchorPane.topAnchor="46" AnchorPane.leftAnchor="285"
                AnchorPane.rightAnchor="0" AnchorPane.bottomAnchor="0">
         <Pane id="photo" mouseTransparent="true"/>
         <Pane id="shade" styleClass="shade" mouseTransparent="true"/>
-        <AnchorPane mouseTransparent="true">
-            <Group mouseTransparent="true" AnchorPane.rightAnchor="0" AnchorPane.bottomAnchor="0">
-                    <SVGPath content="M112 0 L102 19 L82 30 L72 53 L45 62 L31 81 L0 93 M82 30 L104 40 L112 49 M72 53 L85 73 L78 91 M45 62 L39 39 L21 31" styleClass="zone-photo-fracture"/>
-                    <SVGPath content="M112 0 L102 19 L112 49 Z M72 53 L85 73 L78 91 L45 62 Z" styleClass="zone-photo-shard"/>
-                </Group>
-        </AnchorPane>
         <AnchorPane>
             <HBox alignment="CENTER_LEFT" spacing="18" prefHeight="54" styleClass="topbar"
                   AnchorPane.topAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="215">
@@ -106,7 +85,6 @@
     </StackPane>
     <StackPane id="settingsOverlay" visible="false" managed="false" styleClass="settings-overlay"
                AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
-        <StackPane maxWidth="560" maxHeight="290">
         <VBox spacing="18" maxWidth="560" maxHeight="290" styleClass="settings-card">
             <HBox alignment="CENTER_LEFT" spacing="10">
                 <Label text="НАСТРОЙКИ" styleClass="settings-title"/>
@@ -129,14 +107,5 @@
                 <Button id="applySettings" text="Применить" styleClass="settings-primary"/>
             </HBox>
         </VBox>
-            <Group mouseTransparent="true" StackPane.alignment="TOP_LEFT">
-                    <SVGPath content="M3 52 V3 H52 L60 11 H94" styleClass="zone-trace"/>
-                    <SVGPath content="M7 30 V7 H32" styleClass="zone-trace-faint"/>
-                </Group>
-            <Group mouseTransparent="true" StackPane.alignment="BOTTOM_RIGHT">
-                    <SVGPath content="M0 52 H58 L66 44 V0" styleClass="zone-trace"/>
-                    <SVGPath content="M23 52 L33 42 L42 39 L45 24 L66 13 M42 39 L57 42 L66 37" styleClass="zone-fracture-fine"/>
-                </Group>
-        </StackPane>
     </StackPane>
 </AnchorPane>
