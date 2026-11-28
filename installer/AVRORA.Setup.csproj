@@ -11,6 +11,9 @@
     <ApplicationIcon Condition="Exists('avrora.ico')">avrora.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../runtime/images/avrora/wordmark.png" LogicalName="AVRORA.wordmark.png" />
+  </ItemGroup>
+  <ItemGroup>
     <Reference Include="System.Net.Http" />
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.IO.Compression.FileSystem" />

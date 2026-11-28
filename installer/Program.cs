@@ -54,19 +54,30 @@ internal sealed class SetupForm : Form
     {
         Text = "Установка";
         ShowIcon = false;
-        ClientSize = new Size(440, 86);
+        ClientSize = new Size(440, 138);
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         Font = new Font("Segoe UI", 10);
         BackColor = Color.FromArgb(16, 16, 16);
         ForeColor = Color.FromArgb(216, 209, 194);
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(22, 12, 22, 16), ColumnCount = 1, RowCount = 2 };
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(22, 12, 22, 16), ColumnCount = 1, RowCount = 3 };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 14));
-        layout.Controls.Add(status, 0, 0);
-        layout.Controls.Add(progress, 0, 1);
+        // Use the identical transparent PNG as the JavaFX launcher, embedded in this EXE.
+        var logo = new PictureBox { Size = new Size(205, 43), Anchor = AnchorStyles.None, SizeMode = PictureBoxSizeMode.Zoom, Margin = Padding.Empty };
+        using (var stream = typeof(SetupForm).Assembly.GetManifestResourceStream("AVRORA.wordmark.png"))
+        {
+            if (stream == null) throw new InvalidOperationException("AVRORA wordmark resource missing.");
+            using var original = Image.FromStream(stream);
+            logo.Image = new Bitmap(original);
+        }
+        logo.Disposed += (_, _) => logo.Image?.Dispose();
+        layout.Controls.Add(logo, 0, 0);
+        layout.Controls.Add(status, 0, 1);
+        layout.Controls.Add(progress, 0, 2);
         Controls.Add(layout);
         Shown += async (_, _) => await InstallAsync();
         FormClosing += (_, e) => {
