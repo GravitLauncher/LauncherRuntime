@@ -53,3 +53,18 @@ tasks.register<JavaExec>("previewAuth") {
     mainClass.set("pro.gravit.launcher.gui.preview.PreviewLauncher")
     workingDir = project.projectDir
 }
+
+// Windows preview distribution with JavaFX and all runtime dependencies.
+val stagePreview by tasks.registering(Sync::class) {
+    dependsOn(tasks.jar)
+    into(layout.buildDirectory.dir("avrora-preview"))
+    from(tasks.jar) { into("lib") }
+    from(configurations.runtimeClasspath) { into("lib") }
+    from("runtime") { into("runtime") }
+}
+tasks.register(Zip::class, "packagePreview") {
+    dependsOn(stagePreview)
+    from(stagePreview)
+    destinationDirectory.set(layout.buildDirectory.dir("distribution"))
+    archiveFileName.set("AVRORA-launcher-win-x64.zip")
+}
