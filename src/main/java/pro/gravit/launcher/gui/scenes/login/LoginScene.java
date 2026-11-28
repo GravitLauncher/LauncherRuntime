@@ -57,30 +57,26 @@ public class LoginScene extends FxScene {
         });
         authButton = use(layout, AuthButton::new);
         authButton.setOnAction((e) -> contextHelper.runCallback(authFlow::loginWithGui));
-        //savePasswordCheckBox = LookupHelper.lookup(layout, "#savePassword");
         autoenter = LookupHelper.lookup(layout, "#autoenter");
-        autoenter.setSelected(application.runtimeSettings.autoAuth);
-        autoenter.setOnAction((event) -> application.runtimeSettings.autoAuth = autoenter.isSelected());
-
-        // Показываем галочку сохранения если есть логин или OAuth токен
-        /*savePasswordCheckBox.setSelected(application.runtimeSettings.login != null || hasOAuthToken());
-        savePasswordCheckBox.setOnAction((event) -> {
-            if (!savePasswordCheckBox.isSelected()) {
-                application.runtimeSettings.login = null;
-                application.runtimeSettings.password = null;
-                application.runtimeSettings.lastAuth = null;
-                // Вызываем userExit только если пользователь реально авторизован
-                if (LauncherBackendAPIHolder.getApi().getSelfUser() != null) {
-                    LauncherBackendAPIHolder.getApi().userExit();
-                } else {
-                    // Просто очищаем токен локально без запроса к серверу
-                    UserSettings settings = LauncherBackendAPIHolder.getApi().getUserSettings("backend", (a) -> null);
-                    if (settings instanceof BackendSettings backendSettings) {
-                        backendSettings.auth = null;
-                    }
-                }
+        CheckBox remember = LookupHelper.lookup(layout, "#savePassword");
+        remember.setSelected(application.runtimeSettings.rememberMe);
+        autoenter.setSelected(remember.isSelected() && application.runtimeSettings.autoAuth);
+        remember.setOnAction(e -> {
+            application.runtimeSettings.rememberMe = remember.isSelected();
+            if (!remember.isSelected()) {
+                autoenter.setSelected(false);
+                application.runtimeSettings.autoAuth = false;
+                clearOAuthToken();
             }
-        });*/
+        });
+        autoenter.setOnAction(e -> {
+            if (autoenter.isSelected()) {
+                remember.setSelected(true);
+                application.runtimeSettings.rememberMe = true;
+            }
+            application.runtimeSettings.autoAuth = autoenter.isSelected();
+        });
+        if (!remember.isSelected()) clearOAuthToken();
 
         content = LookupHelper.lookup(layout, "#content");
         if (application.guiModuleConfig.createAccountURL != null) {
@@ -141,8 +137,7 @@ public class LoginScene extends FxScene {
                 });
     }
     private void runAutoAuth() {
-        boolean shouldAutoAuth = application.guiModuleConfig.autoAuth
-                || application.runtimeSettings.autoAuth;
+        boolean shouldAutoAuth = application.runtimeSettings.rememberMe && application.runtimeSettings.autoAuth;
         if (!shouldAutoAuth) return;
 
         boolean hasOAuthToken = hasOAuthToken();

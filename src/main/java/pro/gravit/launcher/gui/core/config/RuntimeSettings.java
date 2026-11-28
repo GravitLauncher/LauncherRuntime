@@ -18,6 +18,8 @@ public class RuntimeSettings extends UserSettings {
     @LauncherNetworkAPI
     public boolean autoAuth;
     @LauncherNetworkAPI
+    public boolean rememberMe;
+    @LauncherNetworkAPI
     public String updatesDirPath;
     @LauncherNetworkAPI
     public UUID lastProfile;

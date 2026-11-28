@@ -34,6 +34,9 @@ public final class AuthPreview extends Application {
     private final Path runtime = Path.of("runtime").toAbsolutePath();
     private ResourceBundle bundle;
     private Stage stage;
+    // Preview only: remembers the public demo account, never the entered password.
+    private final java.util.prefs.Preferences preferences =
+            java.util.prefs.Preferences.userNodeForPackage(AuthPreview.class);
     private String rememberedName = "";
     private double mainScale = 1.0;
     private Path downloadDirectory = DownloadDirectory.load();
@@ -50,7 +53,10 @@ public final class AuthPreview extends Application {
         stage.setTitle("AVRORA");
         Image launcherIcon = new Image(runtime.resolve("favicon.png").toUri().toString());
         if (!launcherIcon.isError()) stage.getIcons().setAll(launcherIcon);
-        showAuth();
+        rememberedName = preferences.get("demoAccount", "");
+        Account saved = accounts.get(key(rememberedName));
+        if (saved != null && preferences.getBoolean("autoLogin", false)) showMain(saved.nickname());
+        else showAuth();
         stage.show();
     }
 
@@ -88,9 +94,22 @@ public final class AuthPreview extends Application {
         login.setPromptText("Никнейм");
         password.setPromptText("Пароль");
         login.setText(rememberedName);
-        CheckBox remember = (CheckBox) root.lookup("#autoenter");
-        remember.setText("Запомнить никнейм");
+        CheckBox remember = (CheckBox) root.lookup("#savePassword");
+        CheckBox auto = (CheckBox) root.lookup("#autoenter");
         remember.setSelected(!rememberedName.isEmpty());
+        auto.setSelected(remember.isSelected() && preferences.getBoolean("autoLogin", false));
+        remember.setOnAction(e -> {
+            if (!remember.isSelected()) {
+                auto.setSelected(false);
+                rememberedName = "";
+                preferences.remove("demoAccount");
+                preferences.putBoolean("autoLogin", false);
+            }
+        });
+        auto.setOnAction(e -> {
+            if (auto.isSelected()) remember.setSelected(true);
+            else preferences.putBoolean("autoLogin", false);
+        });
         Button auth = (Button) root.lookup("#authButton");
         auth.setText("Авторизация");
 
@@ -107,23 +126,29 @@ public final class AuthPreview extends Application {
         forgot.setOnAction(e -> openWebsite("resetPassword", message::setText));
         registerLink.setOnAction(e -> openWebsite("registration", message::setText));
         Runnable update = () -> {
-            boolean ready = !login.getText().isBlank() && !password.getText().isEmpty();
+            boolean ready = !login.getText().isBlank() && (!password.getText().isEmpty() || (remember.isSelected() && !rememberedName.isEmpty() && key(login.getText().strip()).equals(key(rememberedName))));
             auth.getStyleClass().removeAll("activeButton", "unactiveButton");
             auth.getStyleClass().add(ready ? "activeButton" : "unactiveButton");
             auth.setDisable(!ready);
             message.setText("");
         };
+        remember.selectedProperty().addListener((o,a,b) -> update.run());
         login.textProperty().addListener((o,a,b) -> update.run());
         password.textProperty().addListener((o,a,b) -> update.run());
         auth.setOnAction(e -> {
             String nickname = login.getText().strip();
             String secret = password.getText();
                 Account account = accounts.get(key(nickname));
-                if (account == null || !MessageDigest.isEqual(account.hash(), hash(secret, account.salt()))) {
+                boolean demoSession = secret.isEmpty() && remember.isSelected()
+                        && !rememberedName.isEmpty() && key(nickname).equals(key(rememberedName));
+                if (account == null || (!demoSession && !MessageDigest.isEqual(account.hash(), hash(secret, account.salt())))) {
                     password.clear();
                     message.setText("Неверный никнейм или пароль."); return;
                 }
                 rememberedName = remember.isSelected() ? account.nickname() : "";
+                if (rememberedName.isEmpty()) preferences.remove("demoAccount");
+                else preferences.put("demoAccount", rememberedName);
+                preferences.putBoolean("autoLogin", remember.isSelected() && auto.isSelected());
                 password.clear();
                 try { showMain(account.nickname()); }
                 catch (Exception ex) { message.setText("Не удалось открыть главное окно."); ex.printStackTrace(); }
@@ -142,7 +167,12 @@ public final class AuthPreview extends Application {
     private void showMain(String nickname) throws Exception {
         Parent root = load("preview/main.fxml");
         ((Label) root.lookup("#nickname")).setText(nickname);
-        ((Button) root.lookup("#logout")).setOnAction(e -> navigateAuth());
+        ((Button) root.lookup("#logout")).setOnAction(e -> {
+            rememberedName = "";
+            preferences.remove("demoAccount");
+            preferences.putBoolean("autoLogin", false);
+            navigateAuth();
+        });
         Label status = (Label) root.lookup("#status");
         ((Button) root.lookup("#play")).setOnAction(e -> status.setText("Игровой сервер пока не подключён"));
         ((Button) root.lookup("#support")).setOnAction(e -> openWebsite("support", status::setText));

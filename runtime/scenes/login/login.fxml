@@ -36,8 +36,10 @@
           AnchorPane.leftAnchor="39" AnchorPane.rightAnchor="39">
         <ComboBox id="authList" maxWidth="Infinity" prefHeight="34"/>
         <StackPane id="content" maxWidth="Infinity"/>
-        <CheckBox id="autoenter" text="%runtime.scenes.login.autoenter" minHeight="22"/>
-        <CheckBox id="savePassword" text="%runtime.scenes.login.savePassword" visible="false" managed="false"/>
+        <HBox alignment="CENTER" spacing="24">
+            <CheckBox id="savePassword" text="Запомнить меня" minHeight="22"/>
+            <CheckBox id="autoenter" text="Автовход" minHeight="22"/>
+        </HBox>
         <Button id="authButton" defaultButton="true" maxWidth="Infinity" prefHeight="54"
                 minHeight="54" styleClass="unactiveButton" text="%runtime.scenes.login.goAuth"><graphic><Group><SVGPath content="m10 17 5-5-5-5 M15 12H3 M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" styleClass="auth-login-icon"><transforms><Scale x="0.76" y="0.76"/></transforms></SVGPath></Group></graphic></Button>
         <HBox alignment="CENTER" spacing="10">

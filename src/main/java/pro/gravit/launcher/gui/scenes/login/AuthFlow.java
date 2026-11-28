@@ -190,7 +190,7 @@ public class AuthFlow {
         }
 
         // Пробуем тихую авторизацию только если токен есть И провайдер совпадает с сохранённым
-        if (hasOAuthToken()) {
+        if (accessor.getApplication().runtimeSettings.rememberMe && hasOAuthToken()) {
             tryAutoLogin().thenAccept(success -> {
                 if (!success) {
                     accessor.runInFxThread(() -> start().thenAccept((result) -> {
