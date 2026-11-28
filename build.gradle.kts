@@ -62,7 +62,7 @@ val stagePreview by tasks.registering(Sync::class) {
     from(configurations.runtimeClasspath) { into("lib") }
     from("runtime") { into("runtime") }
 }
-tasks.register(Zip::class, "packagePreview") {
+tasks.register<Zip>("packagePreview") {
     dependsOn(stagePreview)
     from(stagePreview)
     destinationDirectory.set(layout.buildDirectory.dir("distribution"))
