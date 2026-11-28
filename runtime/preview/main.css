@@ -29,8 +29,8 @@
 .hero-line { -fx-background-color: rgba(216,209,194,0.53); }
 .description { -fx-font-size: 14; -fx-text-fill: #E5DED3; }
 .footer { -fx-background-color: transparent; }
-.play { -fx-background-color: #C96A1B; -fx-border-color: #F08A24; -fx-border-width: 1; -fx-text-fill: #191512; -fx-font-size: 21; -fx-font-weight: bold; -fx-background-radius: 0; -fx-border-radius: 0; -fx-background-insets: 0; -fx-cursor: hand; -fx-shape: "M0 0 H86 L94 9 H100 V50 H0 Z"; }
-.play:hover { -fx-background-color: #F08A24; -fx-border-color: #FFB25B; }
+.play { -fx-background-color: linear-gradient(to bottom, #D57926, #C96A1B 48%, #BD6017); -fx-border-color: #F08A24; -fx-border-width: 1; -fx-text-fill: #191512; -fx-font-size: 21; -fx-font-weight: bold; -fx-background-radius: 0; -fx-border-radius: 0; -fx-background-insets: 0; -fx-cursor: hand; -fx-shape: "M0 0 H86 L94 9 H100 V50 H0 Z"; }
+.play:hover { -fx-background-color: linear-gradient(to bottom, #F49A3D, #E78225 55%, #D9741E); -fx-border-color: #FFB25B; }
 .play:pressed { -fx-background-color: #A9541D; -fx-text-fill: #F5EBDD; }
 .status { -fx-text-fill: #D8D1C2; -fx-font-size: 12; }
 .progress-bar .track { -fx-background-color: #33251B; -fx-border-color: #65432A; -fx-background-radius: 0; -fx-border-radius: 0; }
@@ -77,3 +77,7 @@
 .settings-card .settings-error { -fx-font-size: 12; -fx-text-fill: #E8A15C; }
 .settings-card #browseDownloads { -fx-graphic-text-gap: 7; }
 .settings-card #browseDownloads:hover .nav-icon { -fx-stroke: #191512; }
+
+/* The overflow button shares the progress bar's exact 22px row. */
+#more { -fx-padding: 0; -fx-min-width: 22px; -fx-pref-width: 22px; -fx-max-width: 22px; -fx-min-height: 22px; -fx-pref-height: 22px; -fx-max-height: 22px; }
+#more > .label { -fx-padding: 0; -fx-font-size: 12px; }

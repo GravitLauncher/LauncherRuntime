@@ -62,12 +62,17 @@
             </VBox>
             <HBox alignment="BOTTOM_LEFT" spacing="8" styleClass="footer"
                   AnchorPane.leftAnchor="25" AnchorPane.rightAnchor="25" AnchorPane.bottomAnchor="22">
-                <Button id="play" text="ИГРАТЬ" prefWidth="202" minWidth="202" prefHeight="54" styleClass="play" contentDisplay="RIGHT"><graphic><Group><SVGPath content="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" styleClass="play-icon"><transforms><Scale x="0.82" y="0.82"/></transforms></SVGPath></Group></graphic></Button>
+                <StackPane minWidth="202" prefWidth="202" maxWidth="202" minHeight="54" prefHeight="54" maxHeight="54">
+                    <Button id="play" text="ИГРАТЬ" prefWidth="202" minWidth="202" prefHeight="54" minHeight="54" maxHeight="54" maxWidth="202" styleClass="play" contentDisplay="RIGHT"><graphic><Group><SVGPath content="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" styleClass="play-icon"><transforms><Scale x="0.82" y="0.82"/></transforms></SVGPath></Group></graphic></Button>
+                    <ImageView fitWidth="202" fitHeight="54" preserveRatio="true" smooth="true" mouseTransparent="true">
+                        <image><Image url="@../images/avrora/play-wear.png"/></image>
+                    </ImageView>
+                </StackPane>
                 <VBox alignment="BOTTOM_LEFT" spacing="5" HBox.hgrow="ALWAYS" minWidth="0">
                     <Label id="status" text="Ожидание запуска" styleClass="status" maxWidth="Infinity"/>
-                    <HBox alignment="CENTER_LEFT" spacing="8" prefHeight="32" minHeight="32" maxHeight="32">
+                    <HBox alignment="CENTER_LEFT" spacing="8" prefHeight="22" minHeight="22" maxHeight="22">
                         <ProgressBar progress="0" HBox.hgrow="ALWAYS" minWidth="0" maxWidth="Infinity" prefHeight="22" minHeight="22" maxHeight="22"/>
-                        <MenuButton id="more" text="" accessibleText="Дополнительно" prefWidth="32" minWidth="32" maxWidth="32" prefHeight="32" minHeight="32" maxHeight="32" styleClass="more"><graphic><Group><SVGPath content="M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0 M11 5a1 1 0 1 0 2 0a1 1 0 1 0-2 0 M11 19a1 1 0 1 0 2 0a1 1 0 1 0-2 0" styleClass="nav-icon"><transforms><Scale x="0.70" y="0.70"/></transforms></SVGPath></Group></graphic>
+                        <MenuButton id="more" text="" accessibleText="Дополнительно" prefWidth="22" minWidth="22" maxWidth="22" prefHeight="22" minHeight="22" maxHeight="22" styleClass="more"><graphic><Group><SVGPath content="M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0 M11 5a1 1 0 1 0 2 0a1 1 0 1 0-2 0 M11 19a1 1 0 1 0 2 0a1 1 0 1 0-2 0" styleClass="nav-icon"><transforms><Scale x="0.55" y="0.55"/></transforms></SVGPath></Group></graphic>
                             <items>
                                 <MenuItem id="checkFiles" text="Проверить файлы"><graphic><Group><SVGPath content="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z M9 13 2 2 4-4" styleClass="nav-icon"><transforms><Scale x="0.76" y="0.76"/></transforms></SVGPath></Group></graphic></MenuItem>
                                 <MenuItem id="showSettings" text="Настройки"><graphic><Group><SVGPath content="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915 M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0" styleClass="nav-icon"><transforms><Scale x="0.76" y="0.76"/></transforms></SVGPath></Group></graphic></MenuItem>
