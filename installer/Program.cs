@@ -40,7 +40,6 @@ internal sealed class SetupForm : Form
     private readonly Button browse = new() { Text = "Обзор", AutoSize = true };
     private readonly Button install = new() { Text = "УСТАНОВИТЬ", Height = 44, Dock = DockStyle.Fill };
     private readonly CheckBox desktop = new() { Text = "Создать ярлык на рабочем столе", Checked = true, AutoSize = true };
-    private readonly CheckBox launch = new() { Text = "Запустить AVRORA после установки", Checked = true, AutoSize = true };
     private readonly ProgressBar progress = new() { Height = 18, Dock = DockStyle.Fill };
     private readonly Label status = new() { Text = "Готово к установке", AutoSize = true, MaximumSize = new Size(480, 0) };
     private bool busy;
@@ -49,16 +48,16 @@ internal sealed class SetupForm : Form
     {
         Text = "AVRORA — установка";
         Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        ClientSize = new Size(540, 350);
+        ClientSize = new Size(540, 318);
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         Font = new Font("Segoe UI", 10);
         BackColor = Color.FromArgb(16, 16, 16);
         ForeColor = Color.FromArgb(216, 209, 194);
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(24), ColumnCount = 1, RowCount = 8 };
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(24), ColumnCount = 1, RowCount = 7 };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        foreach (int h in new[] { 56, 27, 39, 32, 32, 42, 24 }) layout.RowStyles.Add(new RowStyle(SizeType.Absolute, h));
+        foreach (int h in new[] { 56, 27, 39, 32, 42, 24 }) layout.RowStyles.Add(new RowStyle(SizeType.Absolute, h));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         layout.Controls.Add(new Label { Text = "AVRORA", Font = new Font("Segoe UI", 28, FontStyle.Bold), AutoSize = true }, 0, 0);
         layout.Controls.Add(new Label { Text = "Папка установки лаунчера", AutoSize = true }, 0, 1);
@@ -69,9 +68,9 @@ internal sealed class SetupForm : Form
         folder.ForeColor = ForeColor;
         row.Controls.Add(folder, 0, 0); row.Controls.Add(browse, 1, 0);
         layout.Controls.Add(row, 0, 2);
-        layout.Controls.Add(desktop, 0, 3); layout.Controls.Add(launch, 0, 4);
-        layout.Controls.Add(status, 0, 5); layout.Controls.Add(progress, 0, 6);
-        layout.Controls.Add(install, 0, 7);
+        layout.Controls.Add(desktop, 0, 3);
+        layout.Controls.Add(status, 0, 4); layout.Controls.Add(progress, 0, 5);
+        layout.Controls.Add(install, 0, 6);
         foreach (var button in new[] { browse, install }) {
             button.FlatStyle = FlatStyle.Flat;
             button.BackColor = Color.FromArgb(201, 106, 27);
@@ -86,9 +85,10 @@ internal sealed class SetupForm : Form
     private async Task InstallAsync()
     {
         if (busy) return;
-        busy = true; install.Enabled = browse.Enabled = folder.Enabled = desktop.Enabled = launch.Enabled = false;
+        busy = true; install.Enabled = browse.Enabled = folder.Enabled = desktop.Enabled = false;
         string? work = null;
         bool installed = false;
+        bool started = false;
         try
         {
             if (!Environment.Is64BitOperatingSystem || !Environment.Is64BitProcess) throw new InvalidOperationException("Поддерживается Windows x64.");
@@ -106,11 +106,10 @@ internal sealed class SetupForm : Form
             Directory.CreateDirectory(work);
             string staging = Path.Combine(work, "app");
             Directory.CreateDirectory(staging);
-            status.Text = "Проверка Java 25…";
+            status.Text = "Установка AVRORA…";
             string? javaHome = await Task.Run(() => FindJava(cache));
             if (javaHome == null)
             {
-                status.Text = "Получение Java 25 (Eclipse Temurin JRE)…";
                 var json = new JavaScriptSerializer { MaxJsonLength = 4000000 };
                 var assets = json.DeserializeObject(await Http.GetStringAsync(JavaApi)) as object[];
                 if (assets == null || assets.Length == 0) throw new IOException("Java 25 недоступна.");
@@ -118,19 +117,16 @@ internal sealed class SetupForm : Form
                 var binary = (Dictionary<string, object>)asset["binary"];
                 var pkg = (Dictionary<string, object>)binary["package"];
                 string javaZip = Path.Combine(work, "java.zip");
-                await DownloadAsync((string)pkg["link"], javaZip, (string)pkg["checksum"], "Загрузка Java 25", 0, 60);
-                status.Text = "Установка Java 25…";
+                await DownloadAsync((string)pkg["link"], javaZip, (string)pkg["checksum"], 0, 60);
                 javaHome = await Task.Run(() => InstallJava(javaZip, cache));
             }
             progress.Value = 60;
-            status.Text = "Проверка файлов лаунчера…";
             string bundleHash = (await Http.GetStringAsync(Release + BundleName + ".sha256")).Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)[0];
             bool current = await Task.Run(() => IsCurrent(target, bundleHash));
             if (!current)
             {
                 string bundleZip = Path.Combine(work, "launcher.zip");
-                await DownloadAsync(Release + BundleName, bundleZip, bundleHash, "Загрузка AVRORA", 60, 90);
-                status.Text = "Установка и проверка файлов AVRORA…";
+                await DownloadAsync(Release + BundleName, bundleZip, bundleHash, 60, 90);
                 await Task.Run(() => {
                     ExtractSafe(bundleZip, staging);
                     if (!File.Exists(Path.Combine(staging, "runtime", "scenes", "login", "login.fxml")) ||
@@ -160,9 +156,15 @@ internal sealed class SetupForm : Form
                 try { CreateShortcut(target, javaw, arguments); }
                 catch (Exception ex) { MessageBox.Show(this, "Лаунчер установлен, но ярлык не создан: " + ex.Message, "AVRORA"); }
             }
-            status.Text = "AVRORA установлен";
-            if (launch.Checked) Process.Start(new ProcessStartInfo(javaw, arguments) { WorkingDirectory = target, UseShellExecute = false });
-            MessageBox.Show(this, "Установка завершена.", "AVRORA");
+            status.Text = "Запуск AVRORA…";
+            using (var process = Process.Start(new ProcessStartInfo(javaw, arguments) { WorkingDirectory = target, UseShellExecute = false }))
+            {
+                if (process == null) throw new IOException("Не удалось запустить AVRORA.");
+                // Catch immediately failing launches without a success dialog or a lingering installer.
+                await Task.Delay(700);
+                if (process.HasExited) throw new IOException("AVRORA завершился при запуске. Код: " + process.ExitCode);
+            }
+            started = true;
         }
         catch (Exception ex)
         {
@@ -172,7 +174,9 @@ internal sealed class SetupForm : Form
         finally
         {
             if (work != null) { try { Directory.Delete(work, true); } catch { } }
-            busy = false; install.Enabled = browse.Enabled = folder.Enabled = desktop.Enabled = launch.Enabled = true;
+            busy = false;
+            if (started) Close();
+            else install.Enabled = browse.Enabled = folder.Enabled = desktop.Enabled = true;
         }
     }
 
@@ -279,7 +283,7 @@ internal sealed class SetupForm : Form
         } finally { if (Directory.Exists(temp)) Directory.Delete(temp, true); }
     }
 
-    private async Task DownloadAsync(string url, string file, string sha256, string label, int start, int end)
+    private async Task DownloadAsync(string url, string file, string sha256, int start, int end)
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != "https" ||
             sha256.Length != 64 || !sha256.All(Uri.IsHexDigit))
@@ -297,7 +301,6 @@ internal sealed class SetupForm : Form
             {
                 await output.WriteAsync(buffer, 0, n);
                 done += n;
-                status.Text = $"{label}: {done / 1048576.0:F1} МБ";
                 if (total is > 0) progress.Value = start + (int)Math.Max(0, Math.Min(end - start, (double)done / total.Value * (end - start)));
             }
         }
