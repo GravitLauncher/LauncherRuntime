@@ -13,6 +13,17 @@
     <Pane styleClass="auth-frame" mouseTransparent="true"
           AnchorPane.topAnchor="5" AnchorPane.bottomAnchor="5"
           AnchorPane.leftAnchor="5" AnchorPane.rightAnchor="5"/>
+    <Group mouseTransparent="true" AnchorPane.leftAnchor="5" AnchorPane.topAnchor="5">
+                    <SVGPath content="M0 77 V0 H88 L95 7 H120" styleClass="zone-trace"/>
+                    <SVGPath content="M0 14 L12 23 L17 39 L32 48 M17 39 L9 57 L0 62 M12 23 L27 17 L44 19" styleClass="zone-fracture"/>
+                    <SVGPath content="M0 14 L12 23 L17 39 L0 62 Z" styleClass="zone-glass-shard"/>
+                    <SVGPath content="M8 3 H41 M47 3 H56" styleClass="zone-trace-faint"/>
+                </Group>
+    <Group mouseTransparent="true" AnchorPane.rightAnchor="5" AnchorPane.bottomAnchor="5">
+                    <SVGPath content="M0 78 H88 V0 M0 74 H32 L40 66 H56" styleClass="zone-trace"/>
+                    <SVGPath content="M88 8 L74 24 L68 39 L49 45 L40 60 L22 70 M74 24 L61 18 L54 5 M68 39 L82 48 L88 57 M49 45 L34 42 L24 49 M40 60 L53 71 L51 78" styleClass="zone-fracture"/>
+                    <SVGPath content="M88 8 L74 24 L88 57 Z M49 45 L40 60 L53 71 L68 39 Z" styleClass="zone-glass-shard"/>
+                </Group>
     <AnchorPane id="header" prefHeight="38" pickOnBounds="false"
                 AnchorPane.topAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
         <HBox id="controls" alignment="CENTER_RIGHT" spacing="2"

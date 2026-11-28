@@ -81,3 +81,18 @@
 /* The overflow button shares the progress bar's exact 22px row. */
 #more { -fx-padding: 0; -fx-min-width: 22px; -fx-pref-width: 22px; -fx-max-width: 22px; -fx-min-height: 22px; -fx-pref-height: 22px; -fx-max-height: 22px; }
 #more > .label { -fx-padding: 0; -fx-font-size: 12px; }
+
+/* Zone equipment detailing: resolution-independent paths, no tiled pixel noise. */
+.zone-fracture { -fx-fill: transparent; -fx-stroke: rgba(159,151,134,0.27); -fx-stroke-width: 0.85; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
+.zone-fracture-fine { -fx-fill: transparent; -fx-stroke: rgba(159,151,134,0.16); -fx-stroke-width: 0.65; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
+.zone-glass-shard { -fx-fill: rgba(180,167,143,0.035); -fx-stroke: transparent; }
+.zone-trace { -fx-fill: transparent; -fx-stroke: rgba(186,128,73,0.34); -fx-stroke-width: 0.85; }
+.zone-trace-faint { -fx-fill: transparent; -fx-stroke: rgba(167,142,111,0.20); -fx-stroke-width: 0.65; }
+
+.sidebar { -fx-background-color: linear-gradient(to bottom right, #191817, #101010 54%, #141312); }
+.brand-panel { -fx-background-color: linear-gradient(to bottom, #1B1917, #151413); }
+.title-strip { -fx-background-color: linear-gradient(to bottom, #151413, #0D0D0D); }
+.topbar { -fx-background-color: linear-gradient(to bottom, #24211E, #1B1917); }
+.settings-card { -fx-background-color: linear-gradient(to bottom right, #1B1917, #141312); }
+.zone-photo-fracture { -fx-fill: transparent; -fx-stroke: rgba(216,209,194,0.16); -fx-stroke-width: 0.75; -fx-stroke-line-cap: round; }
+.zone-photo-shard { -fx-fill: rgba(216,209,194,0.025); -fx-stroke: transparent; }

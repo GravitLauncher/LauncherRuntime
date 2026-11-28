@@ -99,3 +99,12 @@
     -fx-alignment: center;
     -fx-prompt-text-fill: transparent;
 }
+
+/* Zone equipment detailing: resolution-independent paths, no tiled pixel noise. */
+.zone-fracture { -fx-fill: transparent; -fx-stroke: rgba(159,151,134,0.27); -fx-stroke-width: 0.85; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
+.zone-fracture-fine { -fx-fill: transparent; -fx-stroke: rgba(159,151,134,0.16); -fx-stroke-width: 0.65; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
+.zone-glass-shard { -fx-fill: rgba(180,167,143,0.035); -fx-stroke: transparent; }
+.zone-trace { -fx-fill: transparent; -fx-stroke: rgba(186,128,73,0.34); -fx-stroke-width: 0.85; }
+.zone-trace-faint { -fx-fill: transparent; -fx-stroke: rgba(167,142,111,0.20); -fx-stroke-width: 0.65; }
+
+.avrora-auth { -fx-background-color: linear-gradient(to bottom right, #191817, #101010 52%, #151413); }
