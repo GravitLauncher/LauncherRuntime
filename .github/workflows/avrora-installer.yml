@@ -11,6 +11,9 @@ on:
       - 'build.gradle.kts'
       - 'gradle/**'
       - 'gradlew*'
+concurrency:
+  group: avrora-windows-preview-v3
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -34,7 +37,7 @@ jobs:
           name: AVRORA-Windows-Setup
           if-no-files-found: error
           path: |
-            build/distribution/setup/AVRORA-Setup.exe
+            build/distribution/setup/AVRORA.exe
             build/distribution/AVRORA-launcher-win-x64.zip
             build/distribution/AVRORA-launcher-win-x64.zip.sha256
   publish:
@@ -53,12 +56,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          $tag = 'preview-installer-v2'
+          $tag = 'preview-installer-v3'
           $files = @(Get-ChildItem distribution -Recurse -File | ForEach-Object { $_.FullName })
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag @files --clobber
           } else {
-            gh release create $tag @files --target ${{ github.sha }} --title 'AVRORA lightweight Windows preview installer' --notes 'Unsigned Windows x64 setup for the offline UI preview. Production authentication and game download are not connected.' --prerelease
+            gh release create $tag @files --target ${{ github.sha }} --title 'AVRORA Windows preview launcher' --notes 'Unsigned Windows x64 automatic bootstrap for the offline UI preview. Production authentication and game download are not connected.' --prerelease
           }
           if ($LASTEXITCODE -ne 0) { throw 'Release publication failed' }

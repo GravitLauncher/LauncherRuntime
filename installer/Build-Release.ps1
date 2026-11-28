@@ -19,4 +19,4 @@ $zip = Join-Path $PWD 'build\distribution\AVRORA-launcher-win-x64.zip'
 (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant() | Set-Content -Encoding ascii "$zip.sha256"
 dotnet build installer/AVRORA.Setup.csproj -c Release -o build/distribution/setup
 if ($LASTEXITCODE -ne 0) { throw 'Installer build failed' }
-Write-Host 'Publish ZIP, ZIP.sha256 and setup/AVRORA-Setup.exe in GitHub release preview-installer-v2.'
+Write-Host 'Publish ZIP, ZIP.sha256 and setup/AVRORA.exe in GitHub release preview-installer-v3.'

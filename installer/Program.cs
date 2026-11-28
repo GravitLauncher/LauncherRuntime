@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.IO;
 using System.Threading.Tasks;
+using System.Threading;
 using System.Windows.Forms;
 using System.Drawing;
 using System;
@@ -25,108 +26,141 @@ internal static class Program
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
-        Application.Run(new SetupForm());
+        // Prevent two bootstrap windows from installing the same files at once.
+        using var mutex = new Mutex(false, @"Local\AVRORA.Bootstrap.v3");
+        bool acquired;
+        try { acquired = mutex.WaitOne(0); }
+        catch (AbandonedMutexException) { acquired = true; }
+        if (!acquired) return;
+        try { Application.Run(new SetupForm()); }
+        finally { mutex.ReleaseMutex(); }
     }
 }
 
 internal sealed class SetupForm : Form
 {
-    private const string Release = "https://github.com/MoiseiSCX/AVRORA-Launcher/releases/download/preview-installer-v2/";
+    private const string Release = "https://github.com/MoiseiSCX/AVRORA-Launcher/releases/download/preview-installer-v3/";
     private const string BundleName = "AVRORA-launcher-win-x64.zip";
     private const string JavaApi = "https://api.adoptium.net/v3/assets/latest/25/hotspot?architecture=x64&image_type=jre&os=windows&vendor=eclipse";
     private const string MainClass = "pro.gravit.launcher.gui.preview.PreviewLauncher";
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(30) };
-    private readonly TextBox folder = new() { Text = @"C:\AVRORA\Launcher", Dock = DockStyle.Fill };
-    private readonly Button browse = new() { Text = "Обзор", AutoSize = true };
-    private readonly Button install = new() { Text = "УСТАНОВИТЬ", Height = 44, Dock = DockStyle.Fill };
-    private readonly CheckBox desktop = new() { Text = "Создать ярлык на рабочем столе", Checked = true, AutoSize = true };
-    private readonly ProgressBar progress = new() { Height = 18, Dock = DockStyle.Fill };
-    private readonly Label status = new() { Text = "Готово к установке", AutoSize = true, MaximumSize = new Size(480, 0) };
+    private static readonly HttpClient MetadataHttp = new() { Timeout = TimeSpan.FromSeconds(15) };
+    private readonly ProgressBarSurface progress = new() { Dock = DockStyle.Fill };
+    private readonly Label status = new() { Text = "Подготовка AVRORA…", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter };
+    private readonly CancellationTokenSource cancellation = new();
     private bool busy;
 
     public SetupForm()
     {
-        Text = "AVRORA — установка";
+        Text = "AVRORA";
         Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        ClientSize = new Size(540, 318);
+        ClientSize = new Size(440, 158);
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         Font = new Font("Segoe UI", 10);
         BackColor = Color.FromArgb(16, 16, 16);
         ForeColor = Color.FromArgb(216, 209, 194);
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(24), ColumnCount = 1, RowCount = 7 };
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(22, 12, 22, 20), ColumnCount = 1, RowCount = 3 };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        foreach (int h in new[] { 56, 27, 39, 32, 42, 24 }) layout.RowStyles.Add(new RowStyle(SizeType.Absolute, h));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        layout.Controls.Add(new Label { Text = "AVRORA", Font = new Font("Segoe UI", 28, FontStyle.Bold), AutoSize = true }, 0, 0);
-        layout.Controls.Add(new Label { Text = "Папка установки лаунчера", AutoSize = true }, 0, 1);
-        var row = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2 };
-        row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        row.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        folder.BackColor = Color.FromArgb(28, 27, 26);
-        folder.ForeColor = ForeColor;
-        row.Controls.Add(folder, 0, 0); row.Controls.Add(browse, 1, 0);
-        layout.Controls.Add(row, 0, 2);
-        layout.Controls.Add(desktop, 0, 3);
-        layout.Controls.Add(status, 0, 4); layout.Controls.Add(progress, 0, 5);
-        layout.Controls.Add(install, 0, 6);
-        foreach (var button in new[] { browse, install }) {
-            button.FlatStyle = FlatStyle.Flat;
-            button.BackColor = Color.FromArgb(201, 106, 27);
-            button.ForeColor = Color.FromArgb(25, 21, 18);
-        }
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 12));
+        var title = new Label { Text = "AVRORA", Font = new Font("Segoe UI", 28, FontStyle.Bold), Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter };
+        layout.Controls.Add(title, 0, 0);
+        layout.Controls.Add(status, 0, 1);
+        layout.Controls.Add(progress, 0, 2);
         Controls.Add(layout);
-        browse.Click += (_, _) => { using var dialog = new FolderBrowserDialog(); if (Directory.Exists(folder.Text)) dialog.SelectedPath = folder.Text; if (dialog.ShowDialog(this) == DialogResult.OK) folder.Text = dialog.SelectedPath; };
-        install.Click += async (_, _) => await InstallAsync();
-        FormClosing += (_, e) => { if (busy) e.Cancel = true; };
+        Shown += async (_, _) => await InstallAsync();
+        FormClosing += (_, e) => {
+            if (busy) {
+                e.Cancel = true;
+                cancellation.Cancel();
+                status.Text = "Отмена…";
+            }
+        };
+    }
+
+    private sealed class ProgressBarSurface : Control
+    {
+        private int value;
+        public int Value {
+            get => value;
+            set { this.value = Math.Max(0, Math.Min(100, value)); Invalidate(); }
+        }
+        public ProgressBarSurface() { DoubleBuffered = true; }
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            e.Graphics.Clear(Color.FromArgb(49, 37, 27));
+            using var brush = new SolidBrush(Color.FromArgb(201, 106, 27));
+            using var pen = new Pen(Color.FromArgb(118, 81, 42));
+            e.Graphics.FillRectangle(brush, 0, 0, Width * value / 100, Height);
+            if (Width > 0 && Height > 0) e.Graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+        }
     }
 
     private async Task InstallAsync()
     {
         if (busy) return;
-        busy = true; install.Enabled = browse.Enabled = folder.Enabled = desktop.Enabled = false;
+        busy = true;
+        var token = cancellation.Token;
         string? work = null;
         bool installed = false;
-        bool started = false;
         try
         {
             if (!Environment.Is64BitOperatingSystem || !Environment.Is64BitProcess) throw new InvalidOperationException("Поддерживается Windows x64.");
-            if (!Regex.IsMatch(folder.Text.Trim(), @"^[A-Za-z]:[\\/]")) throw new IOException("Укажите полный локальный путь.");
-            string target = Path.GetFullPath(folder.Text.Trim());
-            if (target.Length > 3) target = target.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-            string parent = Path.GetDirectoryName(target) ?? throw new IOException("Выберите отдельную папку, а не корень диска.");
-            string cache = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AVRORA", "runtimes");
-            if (Overlaps(target, cache)) throw new IOException("Папка лаунчера должна быть отдельно от Java.");
+            // No admin rights, no drive selection, no writes into the game directory.
+            string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AVRORA");
+            string target = Path.Combine(root, "Launcher");
+            string cache = Path.Combine(root, "runtimes");
+            string parent = root;
             string manifest = Path.Combine(target, ".avrora-files");
-            if (Directory.Exists(target) && Directory.EnumerateFileSystemEntries(target).Any() && !File.Exists(manifest))
-                throw new IOException("Выберите новую папку. Старая установка и её файлы будут сохранены.");
+            if (Directory.Exists(target) && Directory.EnumerateFileSystemEntries(target).Any() && !File.Exists(manifest) && !File.Exists(Path.Combine(target, ".avrora-owned")))
+            {
+                // Preserve unknown/legacy files rather than overwriting them.
+                target = Path.Combine(root, "Launcher-v3");
+                manifest = Path.Combine(target, ".avrora-files");
+                if (Directory.Exists(target) && Directory.EnumerateFileSystemEntries(target).Any() && !File.Exists(manifest) && !File.Exists(Path.Combine(target, ".avrora-owned")))
+                    throw new IOException("Папка AVRORA занята неизвестными файлами. Освободите Launcher-v3 в LocalAppData.");
+            }
             Directory.CreateDirectory(parent);
             work = Path.Combine(parent, ".avrora-setup-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(work);
             string staging = Path.Combine(work, "app");
             Directory.CreateDirectory(staging);
-            status.Text = "Установка AVRORA…";
-            string? javaHome = await Task.Run(() => FindJava(cache));
+            status.Text = File.Exists(manifest) ? "Проверка AVRORA…" : "Установка AVRORA…";
+            string? javaHome = await Task.Run(() => FindJava(cache), token);
+            token.ThrowIfCancellationRequested();
             if (javaHome == null)
             {
                 var json = new JavaScriptSerializer { MaxJsonLength = 4000000 };
-                var assets = json.DeserializeObject(await Http.GetStringAsync(JavaApi)) as object[];
+                var assets = json.DeserializeObject(await GetMetadataAsync(JavaApi, token)) as object[];
                 if (assets == null || assets.Length == 0) throw new IOException("Java 25 недоступна.");
                 var asset = (Dictionary<string, object>)assets[0];
                 var binary = (Dictionary<string, object>)asset["binary"];
                 var pkg = (Dictionary<string, object>)binary["package"];
                 string javaZip = Path.Combine(work, "java.zip");
-                await DownloadAsync((string)pkg["link"], javaZip, (string)pkg["checksum"], 0, 60);
-                javaHome = await Task.Run(() => InstallJava(javaZip, cache));
+                await DownloadAsync((string)pkg["link"], javaZip, (string)pkg["checksum"], 0, 60, token);
+                javaHome = await Task.Run(() => InstallJava(javaZip, cache), token);
             }
             progress.Value = 60;
-            string bundleHash = (await Http.GetStringAsync(Release + BundleName + ".sha256")).Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)[0];
-            bool current = await Task.Run(() => IsCurrent(target, bundleHash));
+            string bundleHash;
+            try {
+                bundleHash = (await GetMetadataAsync(Release + BundleName + ".sha256", token)).Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)[0];
+                if (bundleHash.Length != 64 || !bundleHash.All(Uri.IsHexDigit)) throw new IOException("Некорректная контрольная сумма AVRORA.");
+            } catch (Exception ex) when (!token.IsCancellationRequested && (ex is HttpRequestException || ex is TaskCanceledException)) {
+                // A verified, previously installed client may start offline.
+                if (!File.Exists(manifest)) throw;
+                bundleHash = File.ReadLines(manifest).FirstOrDefault() ?? "";
+                if (!await Task.Run(() => IsCurrent(target, bundleHash), token)) throw;
+            }
+            bool current = await Task.Run(() => IsCurrent(target, bundleHash), token);
             if (!current)
             {
                 string bundleZip = Path.Combine(work, "launcher.zip");
-                await DownloadAsync(Release + BundleName, bundleZip, bundleHash, 60, 90);
+                status.Text = File.Exists(manifest) ? "Обновление AVRORA…" : "Установка AVRORA…";
+                await DownloadAsync(Release + BundleName, bundleZip, bundleHash, 60, 90, token);
                 await Task.Run(() => {
                     ExtractSafe(bundleZip, staging);
                     if (!File.Exists(Path.Combine(staging, "runtime", "scenes", "login", "login.fxml")) ||
@@ -136,9 +170,11 @@ internal sealed class SetupForm : Form
                         .Select(file => HashFile(file) + " " + file.Substring(staging.Length + 1)).ToArray();
                     File.WriteAllLines(Path.Combine(staging, ".avrora-files"), new[] { bundleHash }.Concat(entries));
                     Directory.CreateDirectory(target);
+                    File.WriteAllText(Path.Combine(target, ".avrora-owned"), "AVRORA bootstrap v3");
                     // Only replace files belonging to this distribution. Other data is untouched.
                     foreach (string file in Directory.EnumerateFiles(staging, "*", SearchOption.AllDirectories))
                     {
+                        token.ThrowIfCancellationRequested();
                         if (Path.GetFileName(file) == ".avrora-files") continue;
                         string dest = Path.Combine(target, file.Substring(staging.Length + 1));
                         Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
@@ -146,16 +182,33 @@ internal sealed class SetupForm : Form
                             File.Copy(file, dest, true);
                     }
                     File.Copy(Path.Combine(staging, ".avrora-files"), manifest, true);
-                });
+                }, token);
             }
+            token.ThrowIfCancellationRequested();
             installed = true; progress.Value = 100;
             string javaw = Path.Combine(javaHome!, "bin", "javaw.exe");
-            string arguments = "-cp \"lib\\*\" " + MainClass;
-            if (desktop.Checked)
+            // Use only the JARs in the verified distribution, not stale jars left by older builds.
+            string classpath = string.Join(";", File.ReadLines(manifest).Skip(1)
+                .Select(line => line.Substring(65)).Where(file => file.StartsWith("lib\\", StringComparison.OrdinalIgnoreCase) && file.EndsWith(".jar", StringComparison.OrdinalIgnoreCase)));
+            if (classpath.Length == 0) throw new IOException("Библиотеки AVRORA отсутствуют.");
+            string arguments = "-cp \"" + classpath + "\" " + MainClass;
+            string bootstrap = Path.Combine(root, "AVRORA.exe");
+            string running = Path.GetFullPath(Application.ExecutablePath);
+            if (!running.Equals(bootstrap, StringComparison.OrdinalIgnoreCase))
             {
-                try { CreateShortcut(target, javaw, arguments); }
-                catch (Exception ex) { MessageBox.Show(this, "Лаунчер установлен, но ярлык не создан: " + ex.Message, "AVRORA"); }
+                // Keep a permanent entry point. Desktop launches must always check for updates.
+                if (!File.Exists(bootstrap) || !HashFile(running).Equals(HashFile(bootstrap), StringComparison.OrdinalIgnoreCase))
+                {
+                    string temporary = Path.Combine(root, "AVRORA-" + Guid.NewGuid().ToString("N") + ".tmp");
+                    try {
+                        File.Copy(running, temporary);
+                        if (File.Exists(bootstrap)) File.Replace(temporary, bootstrap, null);
+                        else File.Move(temporary, bootstrap);
+                    } finally { if (File.Exists(temporary)) File.Delete(temporary); }
+                }
             }
+            try { CreateShortcut(target, bootstrap); }
+            catch (Exception ex) { Debug.WriteLine("Shortcut: " + ex.Message); }
             status.Text = "Запуск AVRORA…";
             using (var process = Process.Start(new ProcessStartInfo(javaw, arguments) { WorkingDirectory = target, UseShellExecute = false }))
             {
@@ -164,7 +217,10 @@ internal sealed class SetupForm : Form
                 await Task.Delay(700);
                 if (process.HasExited) throw new IOException("AVRORA завершился при запуске. Код: " + process.ExitCode);
             }
-            started = true;
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            // Cancel without a dialog; a later run repairs any incomplete files.
         }
         catch (Exception ex)
         {
@@ -175,8 +231,7 @@ internal sealed class SetupForm : Form
         {
             if (work != null) { try { Directory.Delete(work, true); } catch { } }
             busy = false;
-            if (started) Close();
-            else install.Enabled = browse.Enabled = folder.Enabled = desktop.Enabled = true;
+            Close();
         }
     }
 
@@ -197,6 +252,7 @@ internal sealed class SetupForm : Form
     private static bool IsCurrent(string target, string expected)
     {
         try {
+            if (expected.Length != 64 || !expected.All(Uri.IsHexDigit)) return false;
             var lines = File.ReadAllLines(Path.Combine(target, ".avrora-files"));
             if (lines.Length < 3 || !lines[0].Equals(expected, StringComparison.OrdinalIgnoreCase)) return false;
             string prefix = target.TrimEnd('\\') + "\\";
@@ -241,7 +297,7 @@ internal sealed class SetupForm : Form
         if (Directory.Exists(cache)) homes.AddRange(Directory.GetDirectories(cache));
         foreach (var path in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';'))
         {
-            try { if (File.Exists(Path.Combine(path.Trim('"'), "java.exe"))) homes.Add(Path.GetFullPath(Path.Combine(path.Trim('"'), ".."))); }
+            try { if (!string.IsNullOrWhiteSpace(path) && Path.IsPathRooted(path.Trim('"')) && File.Exists(Path.Combine(path.Trim('"'), "java.exe"))) homes.Add(Path.GetFullPath(Path.Combine(path.Trim('"'), ".."))); }
             catch { }
         }
         foreach (var root in new[] { Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) })
@@ -265,7 +321,7 @@ internal sealed class SetupForm : Form
                 } catch { }
             }
         foreach (var home in homes)
-            if (seen.Add(home) && IsJava25(home)) return home;
+            if (!string.IsNullOrWhiteSpace(home) && Path.IsPathRooted(home) && seen.Add(home) && IsJava25(home)) return home;
         return null;
     }
 
@@ -283,12 +339,19 @@ internal sealed class SetupForm : Form
         } finally { if (Directory.Exists(temp)) Directory.Delete(temp, true); }
     }
 
-    private async Task DownloadAsync(string url, string file, string sha256, int start, int end)
+    private static async Task<string> GetMetadataAsync(string url, CancellationToken token)
+    {
+        using var response = await MetadataHttp.GetAsync(url, token);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadAsStringAsync();
+    }
+
+    private async Task DownloadAsync(string url, string file, string sha256, int start, int end, CancellationToken token)
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != "https" ||
             sha256.Length != 64 || !sha256.All(Uri.IsHexDigit))
             throw new IOException("Некорректный адрес или контрольная сумма.");
-        using var response = await Http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead);
+        using var response = await Http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, token);
         response.EnsureSuccessStatusCode();
         long? total = response.Content.Headers.ContentLength;
         using (var input = await response.Content.ReadAsStreamAsync())
@@ -297,9 +360,9 @@ internal sealed class SetupForm : Form
             var buffer = new byte[128 * 1024];
             long done = 0;
             int n;
-            while ((n = await input.ReadAsync(buffer, 0, buffer.Length)) > 0)
+            while ((n = await input.ReadAsync(buffer, 0, buffer.Length, token)) > 0)
             {
-                await output.WriteAsync(buffer, 0, n);
+                await output.WriteAsync(buffer, 0, n, token);
                 done += n;
                 if (total is > 0) progress.Value = start + (int)Math.Max(0, Math.Min(end - start, (double)done / total.Value * (end - start)));
             }
@@ -324,13 +387,13 @@ internal sealed class SetupForm : Form
         }
     }
 
-    private static void CreateShortcut(string target, string javaw, string arguments)
+    private static void CreateShortcut(string target, string bootstrap)
     {
         var type = Type.GetTypeFromProgID("WScript.Shell") ?? throw new InvalidOperationException("WScript.Shell недоступен.");
         dynamic shell = Activator.CreateInstance(type)!;
         dynamic link = shell.CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "AVRORA.lnk"));
         try {
-            link.TargetPath = javaw; link.Arguments = arguments; link.WorkingDirectory = target;
+            link.TargetPath = bootstrap; link.Arguments = ""; link.WorkingDirectory = target;
             string icon = Path.Combine(target, "runtime", "favicon.ico");
             if (File.Exists(icon)) link.IconLocation = icon + ",0";
             link.Save();
