@@ -23,8 +23,8 @@
 .nav-icon { -fx-fill: transparent; -fx-stroke: #BFB7A8; -fx-stroke-width: 1.8; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
 .nav:hover { -fx-text-fill: #F08A24; }
 .nav:hover .nav-icon, .settings:hover .nav-icon { -fx-stroke: #F08A24; }
-.player-panel { -fx-background-color: linear-gradient(to bottom, #D57926, #C96A1B 48%, #BD6017); -fx-shape: "M0 0 H100 V54 H8 Z"; }
-.player { -fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #191512; }
+.player-panel { -fx-background-color: #59351D; -fx-shape: "M0 0 H100 V54 H8 Z"; }
+.player { -fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #F0E6D7; }
 .hero-title { -fx-font-size: 36; -fx-font-weight: bold; -fx-text-fill: #F0E6D7; }
 .hero-line { -fx-background-color: rgba(216,209,194,0.53); }
 .description { -fx-font-size: 14; -fx-text-fill: #E5DED3; }
@@ -81,7 +81,3 @@
 /* The overflow button shares the progress bar's exact 22px row. */
 #more { -fx-padding: 0; -fx-min-width: 22px; -fx-pref-width: 22px; -fx-max-width: 22px; -fx-min-height: 22px; -fx-pref-height: 22px; -fx-max-height: 22px; }
 #more > .label { -fx-padding: 0; -fx-font-size: 12px; }
-
-/* Account panel uses the play button palette, with dark foreground contrast. */
-.player-panel #logout .nav-icon { -fx-stroke: #191512; }
-.player-panel #logout:hover .nav-icon { -fx-stroke: #F5EBDD; }
