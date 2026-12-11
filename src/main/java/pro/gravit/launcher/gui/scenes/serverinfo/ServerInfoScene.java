@@ -10,6 +10,7 @@ import javafx.scene.layout.Pane;
 import pro.gravit.launcher.core.api.features.ProfileFeatureAPI;
 import pro.gravit.launcher.core.backend.LauncherBackendAPIHolder;
 import pro.gravit.launcher.gui.core.JavaFXApplication;
+import pro.gravit.launcher.gui.core.update.AvroraClientRelease;
 import pro.gravit.launcher.gui.components.ServerButton;
 import pro.gravit.launcher.gui.components.UserBlock;
 import pro.gravit.launcher.gui.helper.LookupHelper;
@@ -76,9 +77,25 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
         var profile = application.profileService.getCurrentProfile();
         contextHelper.runInFxThread(() -> {
             switchScene(application.gui.updateScene);
-            var downloadProfile = LauncherBackendAPIHolder.getApi().downloadProfile(profile,
-                                                                                   LauncherBackendAPIHolder.getApi().makeClientProfileSettings(profile),
-                                                                                   application.gui.updateScene.makeDownloadCallback());
+            var api = LauncherBackendAPIHolder.getApi();
+            var session = application.authService.getAvroraSession();
+            var downloadCallback = application.gui.updateScene.makeDownloadCallback();
+            var downloadProfile = AvroraClientRelease.verifyProfile(profile, session == null ? null : session.accessToken())
+                    .thenApplyAsync(release -> {
+                        if (release != null) {
+                            release.installForProfile(profile);
+                        }
+                        return release;
+                    })
+                    .thenCompose(release -> contextHelper.runInFxThread(
+                            () -> api.downloadProfile(profile, api.makeClientProfileSettings(profile), downloadCallback))
+                            .thenCompose(java.util.function.Function.identity())
+                            .thenApplyAsync(ready -> {
+                                if (release != null) {
+                                    release.verifyInstalled(ready.getClientProfile());
+                                }
+                                return ready;
+                            }));
             downloadProfile.thenAccept((readyProfile) -> {
                 contextHelper.runInFxThread(() -> {
                     switchScene(application.gui.debugScene);
@@ -91,6 +108,7 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
                 });
         }).exceptionally(e -> {
                 contextHelper.runInFxThread(() -> {
+                    switchScene(application.gui.serverInfoScene);
                     errorHandle(e);
                 });
                 return null;

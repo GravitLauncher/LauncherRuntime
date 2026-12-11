@@ -39,8 +39,14 @@ public class PingService {
         public final UUID name;
         public final int maxPlayers;
         public final int playersOnline;
+        public final String statusText;
 
         public PingServerReport(UUID name, int maxPlayers, int playersOnline) {
+            this(name, maxPlayers, playersOnline, null);
+        }
+
+        public PingServerReport(UUID name, int maxPlayers, int playersOnline, String statusText) {
+            this.statusText = statusText;
             this.name = name;
             this.maxPlayers = maxPlayers;
             this.playersOnline = playersOnline;

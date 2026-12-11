@@ -97,6 +97,23 @@ public class JavaRuntimeModule extends LauncherModule {
         registerEvent(this::engineInitPhase, ClientEngineInitPhase.class);
         registerEvent(this::exitPhase, ClientExitPhase.class);
         registerEvent(this::consoleUnlock, ClientUnlockConsoleEvent.class);
+        registerEvent(this::configureAvroraGameLaunch, pro.gravit.launcher.runtime.client.events.ClientProcessBuilderPreLaunchEvent.class);
+        registerEvent(this::trackAvroraGameExit, pro.gravit.launcher.runtime.client.events.ClientProcessBuilderLaunchedEvent.class);
+    }
+
+    private void trackAvroraGameExit(pro.gravit.launcher.runtime.client.events.ClientProcessBuilderLaunchedEvent event) {
+        pro.gravit.launcher.gui.core.service.AvroraGameLaunch.clientLaunched(event.processBuilder);
+    }
+
+    private void configureAvroraGameLaunch(pro.gravit.launcher.runtime.client.events.ClientProcessBuilderPreLaunchEvent event) {
+        var application = JavaFXApplication.getInstance();
+        if (application == null || application.authService == null) {
+            return;
+        }
+        var session = application.authService.getAvroraSession();
+        if (session != null) {
+            pro.gravit.launcher.gui.core.service.AvroraGameLaunch.configure(event.processBuilder, session);
+        }
     }
 
     private void preGuiPhase(ClientPreGuiPhase phase) {

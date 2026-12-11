@@ -1,0 +1,67 @@
+name: AVRORA Windows installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/avrora-installer.yml'
+      - 'installer/**'
+      - 'src/**'
+      - 'runtime/**'
+      - 'build.gradle.kts'
+      - 'gradle/**'
+      - 'gradlew*'
+concurrency:
+  group: avrora-windows-preview-v3
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build Windows distribution
+        shell: pwsh
+        run: ./installer/Build-Release.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AVRORA-Windows-Setup
+          if-no-files-found: error
+          path: |
+            build/distribution/setup/AVRORA.exe
+            build/distribution/AVRORA-launcher-win-x64.zip
+            build/distribution/AVRORA-launcher-win-x64.zip.sha256
+  publish:
+    needs: build
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: AVRORA-Windows-Setup
+          path: distribution
+      - name: Publish preview installer
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          $tag = 'preview-installer-v3'
+          $files = @(Get-ChildItem distribution -Recurse -File | ForEach-Object { $_.FullName })
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag @files --clobber
+          } else {
+            gh release create $tag @files --target ${{ github.sha }} --title 'AVRORA Windows preview launcher' --notes 'Unsigned Windows x64 automatic bootstrap for the offline UI preview. Production authentication and game download are not connected.' --prerelease
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'Release publication failed' }

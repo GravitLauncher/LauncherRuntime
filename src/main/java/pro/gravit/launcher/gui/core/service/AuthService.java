@@ -1,6 +1,8 @@
 package pro.gravit.launcher.gui.core.service;
 
 import javafx.beans.property.SimpleObjectProperty;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import javafx.beans.value.ObservableValue;
 import pro.gravit.launcher.base.Launcher;
 import pro.gravit.launcher.base.LauncherConfig;
@@ -13,11 +15,13 @@ import pro.gravit.launcher.gui.core.JavaFXApplication;
 import pro.gravit.utils.helper.SecurityHelper;
 
 public class AuthService {
+    private static final Logger logger = LoggerFactory.getLogger(AuthService.class);
     private final LauncherConfig config = Launcher.getConfig();
     private final JavaFXApplication application;
     public final SimpleObjectProperty<SelfUser> user = new SimpleObjectProperty<>();
     public final ObservableValue<String> username = user.map(user -> user == null ? "Player" : user.getUsername());
     private AuthMethod authAvailability;
+    private final AvroraLauncherSession avroraSession = AvroraLauncherSession.fromEnvironment();
 
     public AuthService(JavaFXApplication application) {
         this.application = application;
@@ -73,7 +77,17 @@ public class AuthService {
                 checkPermission("launcher.debug."+name));
     }
 
+    public AvroraLauncherSession getAvroraSession() {
+        return avroraSession;
+    }
+
     public void exit() {
+        if (avroraSession != null) {
+            avroraSession.logout().exceptionally(failure -> {
+                logger.warn("Avrora session revocation failed ({})", failure.getClass().getSimpleName());
+                return null;
+            });
+        }
         user.set(null);
         //.profile = null;
     }

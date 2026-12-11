@@ -1,129 +1,101 @@
-/*-- Вертикальная полоса на главной сцене --*/
-.vline {
-    -fx-background-color: -fx-glass;
+/* AVRORA — Zone palette: oxidized orange, warm metal, olive */
+.avrora-auth {
+    -fx-background-color: #101010;
+    -fx-background-image: none;
+    -fx-border-color: #6B4A2A;
+    -fx-border-width: 1;
+    -fx-font-family: "Segoe UI";
 }
-#loginLeftPane{
-    -fx-padding: 32px;
-}
-/*-- Ввод данных --*/
-#login,
-PasswordField {
-    -fx-background-color: -fx-glass;
-    -fx-background-radius: 10px;
-    -fx-font-size: 12px;
-    -fx-text-fill: -fx-header;
+.auth-frame { -fx-border-color: #292724; -fx-border-width: 1; }
+.brand-title {
+    -fx-font-family: "Arial Black";
     -fx-font-weight: bold;
-    -fx-cursor: text;
+    -fx-font-size: 58px;
+    -fx-text-fill: linear-gradient(to bottom, #E8DFCF, #D8D1C2);
+    -fx-padding: 0 0 9 0;
 }
-PasswordField:focused,
-#login:focused {
-    -fx-text-fill: -fx-colors-text;
-}
-#1st,
-#2st,
-#3st,
-#4st,
-#5st,
-#6st {
-    -fx-background-color: transparent;
-    -fx-background-insets: 0.0 5.0 0.0 5.0;
-    -fx-padding: 0;
-    -fx-hgap: 0;
-    -fx-vgap: 0;
+.brand-subtitle { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #F08A24; -fx-padding: 0 0 9 0; }
+.auth-accent { -fx-background-color: #F08A24; }
+.window-button { -fx-background-color: transparent; -fx-background-radius: 0; -fx-text-fill: #B4AA98; -fx-font-size: 19px; -fx-padding: 0 7; -fx-cursor: hand; }
+.window-button:hover { -fx-background-color: #33271F; -fx-text-fill: #F08A24; }
+.exit-button:hover { -fx-background-color: #7A3428; -fx-text-fill: white; }
+#content { -fx-background-color: transparent; }
+#content .text-field, #content .password-field {
+    -fx-background-color: #161616;
+    -fx-background-image: none;
+    -fx-background-insets: 0;
     -fx-background-radius: 0;
+    -fx-border-color: #5A4736;
+    -fx-border-radius: 0;
+    -fx-border-width: 1;
+    -fx-text-fill: #D8D1C2;
+    -fx-prompt-text-fill: #9B9284;
+    -fx-font-size: 15px;
+    -fx-alignment: center;
+    -fx-padding: 0 12;
+    -fx-highlight-fill: #A9541D;
+    -fx-highlight-text-fill: white;
 }
-/*-- Чекбоксы --*/
-#savePassword,
-#autoenter {
-    -fx-font-size: 12px;
-    -fx-background-image: url('../../images/icons/checkbox_off.png');
-    -fx-text-fill: -fx-colors-text;
-}
-#savePassword:selected,
-#autoenter:selected {
-    -fx-background-image: url('../../images/icons/checkbox_on.png');
-}
-/*-- Метод авторизации --*/
-#authList {
-    -fx-background-color: -fx-glass;
-    -fx-background-radius: 10px;
-}
-/*-- Поля --*/
-#login {
-      -fx-background-image:url('../../images/icons/user.png');
-      -fx-background-repeat: no-repeat;
-      -fx-background-position: left center;
-      -fx-padding: 0 0 0 24px;
-}
-PasswordField, #totp {
-      -fx-background-image:url('../../images/icons/lock.png');
-      -fx-background-repeat: no-repeat;
-      -fx-background-position: left center;
-      -fx-padding: 0 0 0 24px;
-}
-/*-- Ссылки --*/
-#createAccount {
-    -fx-font-weight: bold;
-    -fx-font-size: 9px;
-    -fx-text-align: left;
-    -fx-fill: -fx-green;
-}
-#createAccount:hover,
-#createAccount:pressed {
-    -fx-fill: -fx-green-hover;
-    -fx-cursor: hand;
-}
-#forgotPass {
-    -fx-font-weight: bold;
-    -fx-font-size: 9px;
-    -fx-text-align: right;
-    -fx-fill: -fx-colors-text-secondary;
-}
-#forgotPass:hover,
-#forgotPass:pressed {
-    -fx-fill: -fx-colors-text-hover;
-    -fx-cursor: hand;
-}
-.textLogin {
-    -fx-fill: -fx-colors-text-secondary;
-    -fx-font-size: 9px;
-    -fx-text-align: left;
-}
-Rectangle {
-    -fx-fill: -fx-colors-text-secondary;
-    -fx-stroke: -fx-colors-text-secondary;
-}
-/*-- Веб авторизация (НЕ найдено в FXML) --*/
-/* #webAuth {
-    -fx-font-weight: bold;
-    -fx-font-size: 12px;
-    -fx-text-align: center;
-    -fx-text-fill: -fx-colors-base;
-    -fx-background-color: -fx-green;
-} */
-/*-- Кнопка входа --*/
+#content .text-field:focused, #content .password-field:focused { -fx-border-color: #F08A24; -fx-background-color: #1B1B1B; }
+#autoenter, #savePassword { -fx-background-image: none; -fx-text-fill: #BFB7A8; -fx-font-size: 13px; -fx-label-padding: 0 0 0 7; }
+#autoenter .box, #savePassword .box { -fx-background-color: #141312; -fx-border-color: #6A573F; -fx-border-radius: 0; -fx-background-radius: 0; }
+#autoenter:selected .box, #savePassword:selected .box { -fx-border-color: #F08A24; }
+#autoenter:selected .mark, #savePassword:selected .mark { -fx-background-color: #A2A581; }
+#authList { -fx-background-color: #201D1A; -fx-background-radius: 0; -fx-border-color: #5A4736; }
+#authList .list-cell { -fx-text-fill: #D8D1C2; }
+#authList .combo-box-popup .list-view { -fx-background-color: #24211E; }
+#authList .combo-box-popup .list-cell { -fx-background-color: #24211E; -fx-text-fill: #D8D1C2; }
+#authList .combo-box-popup .list-cell:hover { -fx-background-color: #4A3521; }
 #authButton {
-    -fx-font-weight: bold;
-    -fx-font-size: 24px;
-    -fx-text-fill: -fx-colors-text;
+    -fx-font-family: "Segoe UI"; -fx-font-size: 17px; -fx-font-weight: bold;
+    -fx-background-radius: 0; -fx-background-insets: 0;
+    -fx-border-radius: 0; -fx-border-width: 1; -fx-cursor: hand;
+    -fx-shape: "M0 0 H94 L100 6 V50 H0 Z";
 }
-/* --START-- Enum AuthButtonState Button */
-.activeButton {
-    -fx-background-color: -fx-green;
+#authButton.activeButton { -fx-background-color: #C96A1B; -fx-border-color: #F08A24; -fx-text-fill: #191512; }
+#authButton.activeButton:hover { -fx-background-color: #F08A24; -fx-border-color: #FFB25B; -fx-text-fill: #191512; }
+#authButton.activeButton:pressed { -fx-background-color: #A9541D; -fx-border-color: #F08A24; }
+#authButton.unactiveButton { -fx-background-color: #2A241F; -fx-border-color: #5A4736; -fx-text-fill: #9B9284; }
+#authButton.errorButton { -fx-background-color: #8D3C32; -fx-border-color: #B85A4F; -fx-text-fill: white; }
+#authButton:disabled { -fx-opacity: 1; -fx-cursor: default; }
+.secondary-action {
+    -fx-background-color: #191817;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-color: #F08A24;
+    -fx-border-radius: 0;
+    -fx-border-width: 1;
+    -fx-text-fill: #D8D1C2;
+    -fx-font-size: 12px;
+    -fx-padding: 6 8;
+    -fx-cursor: hand;
+    -fx-alignment: center;
 }
-.activeButton:hover {
-    -fx-background-color: -fx-green-hover;
+#createAccount { -fx-shape: "M0 0 H100 V24 L90 34 H0 Z"; }
+#forgotPass { -fx-shape: "M0 0 H100 V34 H10 L0 24 Z"; }
+.secondary-action:hover { -fx-background-color: #C96A1B; -fx-border-color: #FFB25B; -fx-text-fill: #191512; }
+.secondary-action:pressed { -fx-background-color: #A9541D; -fx-text-fill: #F5EBDD; }
+.preview-message { -fx-text-fill: #D99856; -fx-font-size: 11px; -fx-alignment: center; -fx-text-alignment: center; }
+
+.secondary-action:disabled { -fx-opacity: 0.6; -fx-cursor: default; }
+
+/* Lucide user-round-plus and key-round, adapted to JavaFX SVGPath. */
+.secondary-action { -fx-graphic-text-gap: 8; -fx-content-display: left; }
+.auth-action-icon { -fx-fill: transparent; -fx-stroke: #F08A24; -fx-stroke-width: 2; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
+.secondary-action:hover .auth-action-icon, .secondary-action:pressed .auth-action-icon { -fx-stroke: #191512; }
+
+.window-button { -fx-padding: 5 7; }
+.auth-window-icon, .auth-login-icon { -fx-fill: transparent; -fx-stroke: #B4AA98; -fx-stroke-width: 2; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
+.window-button:hover .auth-window-icon { -fx-stroke: #F08A24; }
+.exit-button:hover .auth-window-icon { -fx-stroke: white; }
+#authButton { -fx-graphic-text-gap: 10; }
+#authButton.activeButton .auth-login-icon { -fx-stroke: #191512; }
+#authButton.unactiveButton .auth-login-icon { -fx-stroke: #9B9284; }
+
+/* JavaFX 22 centers the prompt separately from the editable text. Suppress the
+ * prompt while focused so the native skin centers the actual empty text and
+ * its caret immediately. The hint returns when the empty field loses focus. */
+#content .text-field:focused, #content .password-field:focused {
+    -fx-alignment: center;
+    -fx-prompt-text-fill: transparent;
 }
-.unactiveButton {
-    -fx-background-color: -fx-colors-unactive;
-}
-.unactiveButton:hover {
-    -fx-background-color: -fx-colors-unactive-hover;
-}
-.errorButton {
-    -fx-background-color: -fx-red;
-}
-.errorButton:hover {
-    -fx-background-color: -fx-red-hover;
-}
-/* --END-- */

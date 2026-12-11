@@ -209,6 +209,10 @@ public class JavaFXApplication extends Application {
     @Override
     public void stop() {
         logger.debug("JavaFX method stop invoked");
+        if (runtimeSettings != null && !runtimeSettings.rememberMe) {
+            var settings = LauncherBackendAPIHolder.getApi().getUserSettings("backend", (a) -> null);
+            if (settings instanceof pro.gravit.launcher.runtime.backend.BackendSettings backend) backend.auth = null;
+        }
         LauncherEngine.modulesManager.invokeEvent(new ClientExitPhase(0));
     }
 
