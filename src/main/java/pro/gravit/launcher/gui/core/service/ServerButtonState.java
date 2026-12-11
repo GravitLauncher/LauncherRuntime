@@ -69,7 +69,7 @@ public class ServerButtonState {
         playersOnline.set(report.playersOnline);
         maxPlayers.set(report.maxPlayers);
         pingAvailable.set(true);
-        onlineText.set(Integer.toString(report.playersOnline));
+        onlineText.set(report.statusText == null ? Integer.toString(report.playersOnline) : report.statusText);
     }
 
     public UUID getProfileId() {

@@ -15,6 +15,7 @@ import pro.gravit.launcher.core.api.model.Texture;
 import pro.gravit.launcher.core.backend.LauncherBackendAPIHolder;
 import pro.gravit.launcher.core.backend.UserSettings;
 import pro.gravit.launcher.gui.core.JavaFXApplication;
+import pro.gravit.launcher.gui.core.service.AvroraAuthentication;
 import pro.gravit.launcher.gui.core.impl.UIComponent;
 import pro.gravit.launcher.gui.helper.LookupHelper;
 import pro.gravit.launcher.gui.core.impl.FxScene;
@@ -79,15 +80,25 @@ public class LoginScene extends FxScene {
         if (!remember.isSelected()) clearOAuthToken();
 
         content = LookupHelper.lookup(layout, "#content");
-        if (application.guiModuleConfig.createAccountURL != null) {
-            LookupHelper.<ButtonBase>lookup(layout, "#createAccount")
-                        .setOnAction((e) -> application.openURL(application.guiModuleConfig.createAccountURL));
+        ButtonBase createAccount = LookupHelper.lookup(layout, "#createAccount");
+        String origin = AvroraAuthentication.configuredOrigin();
+        if (origin != null) {
+            try {
+                var api = new AvroraAuthentication(origin);
+                createAccount.setOnAction(e -> AvroraAccountDialog.show(layout.getScene().getWindow(), api));
+            } catch (IllegalArgumentException ex) {
+                logger.warn("Invalid AVRORA_LAUNCHER_AUTH_URL");
+                createAccount.setDisable(true);
+            }
+        } else if (application.guiModuleConfig.createAccountURL != null) {
+            createAccount.setOnAction(e -> application.openURL(application.guiModuleConfig.createAccountURL));
+        } else {
+            createAccount.setDisable(true);
         }
         if (application.guiModuleConfig.forgotPassURL != null) {
             LookupHelper.<ButtonBase>lookup(layout, "#forgotPass")
                         .setOnAction((e) -> application.openURL(application.guiModuleConfig.forgotPassURL));
         }
-        LookupHelper.<ButtonBase>lookup(layout, "#createAccount").setDisable(application.guiModuleConfig.createAccountURL == null);
         LookupHelper.<ButtonBase>lookup(layout, "#forgotPass").setDisable(application.guiModuleConfig.forgotPassURL == null);
         authList = LookupHelper.lookup(layout, "#authList");
         authList.setConverter(new AuthAvailabilityStringConverter());

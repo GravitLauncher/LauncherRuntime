@@ -154,7 +154,26 @@ public class AuthFlow {
         var application = accessor.getApplication();
         logger.info("Auth with {} password ***** authId {}", login, authId);
         accessor.processing(LauncherBackendAPIHolder.getApi().authorize(login, password), application.getTranslation("runtime.overlay.processing.text.auth"),
-                            (event) -> result.complete(new SuccessAuth(event, login, password)), (error) -> {
+                            (event) -> {
+                                var avrora = application.authService.getAvroraSession();
+                                if (avrora == null) {
+                                    result.complete(new SuccessAuth(event, login, password));
+                                    return;
+                                }
+                                if (!(password instanceof pro.gravit.launcher.core.api.method.password.AuthPlainPassword plain)
+                                        || login == null) {
+                                    avroraLoginFailed(new IllegalStateException("Avrora requires username and password"));
+                                    return;
+                                }
+                                avrora.login(login, plain.value()).whenComplete((ignored, failure) ->
+                                        accessor.runInFxThread(() -> {
+                                            if (failure != null) {
+                                                avroraLoginFailed(failure);
+                                            } else {
+                                                result.complete(new SuccessAuth(event, login, password));
+                                            }
+                                        }));
+                            }, (error) -> {
                     if (error.equals(AuthRequestEvent.OAUTH_TOKEN_INVALID)) {
                         result.completeExceptionally(new RequestException(error));
                     } else if (error.equals(AuthRequestEvent.TWO_FACTOR_NEED_ERROR_MESSAGE)) {
@@ -177,6 +196,12 @@ public class AuthFlow {
                         accessor.errorHandle(new RequestException(error));
                     }
                 });
+    }
+
+    private void avroraLoginFailed(Throwable failure) {
+        isLoginStarted = false;
+        reset();
+        accessor.errorHandle(failure);
     }
 
     void loginWithGui() {
@@ -219,6 +244,9 @@ public class AuthFlow {
     }
 
     public CompletableFuture<Boolean> tryAutoLogin() {
+        if (accessor.getApplication().authService.getAvroraSession() != null) {
+            return CompletableFuture.completedFuture(false);
+        }
         CompletableFuture<Boolean> result = new CompletableFuture<>();
         accessor.processing(
                 LauncherBackendAPIHolder.getApi().tryAuthorize(),

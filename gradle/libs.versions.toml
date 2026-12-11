@@ -1,0 +1,22 @@
+[versions]
+kotlin = "2.3.20"
+gson = "2.13.2"
+openjfx-plugin = "0.1.0"
+javafx = "22"
+gravit = "5.7.13"
+slf4j-api = "2.0.9"
+slf4j-simple = "2.0.18"
+junit = "5.10.0"
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+javafx = { id = "org.openjfx.javafxplugin", version.ref = "openjfx-plugin" }
+
+[libraries]
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+gravit-runtime = { module = "com.gravitlauncher.launcher:launcher-runtime", version.ref = "gravit" }
+slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j-api" }
+slf4j-simple = { module = "org.slf4j:slf4j-simple", version.ref = "slf4j-simple" }
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }

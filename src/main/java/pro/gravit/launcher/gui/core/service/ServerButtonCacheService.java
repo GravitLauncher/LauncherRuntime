@@ -2,7 +2,6 @@ package pro.gravit.launcher.gui.core.service;
 
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
-import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,9 +46,9 @@ public class ServerButtonCacheService {
     }
 
     public ServerButton attachMenuButton(ProfileFeatureAPI.ClientProfile profile, Pane pane, int position,
-            EventHandler<MouseEvent> clickHandler) {
+            Runnable action) {
         ServerButton button = getOrCreate(profile);
-        button.configureMenuMode(clickHandler);
+        button.configureMenuMode(action);
         button.addTo(pane, position);
         logger.debug("ServerButton attach profile='{}' uuid={} mode=menu position={}",
                 profile.getName(), profile.getUUID(), position);

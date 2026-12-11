@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import javafx.application.Application;
 import pro.gravit.launcher.runtime.LauncherEngine;
+import pro.gravit.launcher.gui.core.update.LauncherStartupUpdate;
 import pro.gravit.launcher.runtime.gui.RuntimeProvider;
 import pro.gravit.launcher.runtime.utils.LauncherUpdater;
 import pro.gravit.utils.helper.IOHelper;
@@ -38,6 +39,10 @@ public class StdJavaRuntimeProvider implements RuntimeProvider {
     @Override
     public void run(String[] args) {
         logger.debug("Start JavaFX Application");
+        if (LauncherStartupUpdate.scheduleIfConfigured(IOHelper.getCodeSource(LauncherUpdater.class))) {
+            LauncherEngine.exitLauncher(0);
+            return;
+        }
         Application.launch(JavaFXApplication.class, args);
         logger.debug("Post Application.launch method invoked");
         if (updatePath != null) {

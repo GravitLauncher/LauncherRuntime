@@ -42,7 +42,7 @@ public class BackendCallbackService extends LauncherBackendAPI.MainCallback {
         ContextHelper.runInFxThreadStatic(() -> {
             application.authService.setUser(selfUser);
             if(application.getMainStage().getVisualComponent() instanceof LoginScene loginScene) {
-                if(loginScene.getAuthFlow().isLoginStarted) {
+                if (loginScene.getAuthFlow().isLoginStarted || application.authService.getAvroraSession() != null) {
                     return;
                 }
                 loginScene.onSuccessLogin(new AuthFlow.SuccessAuth(selfUser, selfUser.getUsername(), null));

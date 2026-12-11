@@ -3,11 +3,13 @@ package pro.gravit.launcher.gui.components;
 import javafx.beans.binding.Bindings;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
+import javafx.scene.AccessibleRole;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Labeled;
 import javafx.scene.image.Image;
-import javafx.scene.input.MouseEvent;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,6 +30,7 @@ public class ServerButton extends FxComponent {
     private Button saveButton;
     private Button resetButton;
     private Region serverLogo;
+    private Runnable menuAction;
 
     protected ServerButton(JavaFXApplication application, ProfileFeatureAPI.ClientProfile profile) {
         super(application.serverButtonStateService.getState(profile).getFxmlPath(), application);
@@ -63,6 +66,18 @@ public class ServerButton extends FxComponent {
         saveButton = LookupHelper.lookup(layout, "#save");
         resetButton = LookupHelper.lookup(layout, "#reset");
         layout.cursorProperty().bind(state.cursorProperty());
+        var menuMode = state.mouseClickedHandlerProperty().isNotNull();
+        layout.focusTraversableProperty().bind(menuMode);
+        layout.accessibleRoleProperty().bind(Bindings.when(menuMode)
+                .then(AccessibleRole.BUTTON).otherwise(AccessibleRole.PARENT));
+        layout.accessibleTextProperty().bind(state.nameProperty());
+        layout.setOnKeyPressed(event -> {
+            if (layout.isFocused() && menuAction != null
+                    && (event.getCode() == KeyCode.ENTER || event.getCode() == KeyCode.SPACE)) {
+                event.consume();
+                menuAction.run();
+            }
+        });
         layout.setOnMouseClicked(state.mouseClickedHandlerProperty().get());
         state.mouseClickedHandlerProperty().addListener((observable, oldValue, newValue) -> layout.setOnMouseClicked(newValue));
         saveButton.visibleProperty().bind(state.saveVisibleProperty());
@@ -86,12 +101,18 @@ public class ServerButton extends FxComponent {
 
     }
 
-    public void configureMenuMode(EventHandler<MouseEvent> eventHandler) {
-        state.configureMenuMode(eventHandler);
+    public void configureMenuMode(Runnable action) {
+        menuAction = action;
+        state.configureMenuMode(event -> {
+            if (event.getButton() == MouseButton.PRIMARY) {
+                menuAction.run();
+            }
+        });
     }
 
     public void configureDetailMode(String saveText, EventHandler<ActionEvent> saveHandler,
             String resetText, EventHandler<ActionEvent> resetHandler) {
+        menuAction = null;
         state.configureDetailMode(saveText, saveHandler, resetText, resetHandler);
     }
 
